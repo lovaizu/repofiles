@@ -1,4 +1,4 @@
-<!-- expect: ja-no-space-around-parentheses -->
+<!-- expect: ja-no-space-around-brackets -->
 
 設定は （ファイル） に書く。
 

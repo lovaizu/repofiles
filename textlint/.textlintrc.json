@@ -6,6 +6,7 @@
   "rules": {
     "preset-ja-technical-writing": true,
     "preset-ja-spacing": {
+      "ja-no-space-around-parentheses": false,
       "ja-space-between-half-and-full-width": false
     },
     "@textlint-ja/preset-ai-writing": true,

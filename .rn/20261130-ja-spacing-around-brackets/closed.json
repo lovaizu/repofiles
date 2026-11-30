@@ -49,6 +49,16 @@
       "evaluated": 1,
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Make the rule of repofiles read all the text of a file in any part and find a space around each bracket of the decisions, turn off ja-no-space-around-parentheses of the preset, and make the tests and the README say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }

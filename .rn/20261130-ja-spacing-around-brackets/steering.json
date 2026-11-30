@@ -24,11 +24,11 @@
             "opportunity": "A space around a bracket in a heading, the text of a link or a table, and a space around a bracket, code or a link in the title of the front matter, stays in the text, as the preset doesn't read those places.",
             "solutions": [
               {
-                "solution": "A rule of repofiles finds a space next to a full-width character around a bracket in a heading, the text of a link and a cell of a table, and around a bracket, code and a link in the title of the front matter.",
+                "solution": "A rule of repofiles reads all the text of a Japanese file, in any part of it, such as a paragraph, a heading, the text of a link, a table, a quote, emphasis, strong and strikethrough, and the title of the front matter, and finds a space next to a full-width character around a bracket: （）［］「」『』【】〈〉《》“” and the half-width ()[] where the other side is full-width. The bracket rule of the preset is off, so that each space gets one finding.",
                 "assumptions": [
-                  "A space around a bracket in a heading, the text of a link or a cell of a table gets a finding that stops the commit.",
-                  "A space around a bracket, code or a link in the title of the front matter gets a finding that stops the commit.",
-                  "A space that the preset finds gets one finding, not two."
+                  "A space around a bracket in any part of a Japanese text gets a finding that stops the commit, with no list of places to keep.",
+                  "A half-width bracket in English text, such as Use the (default) value [1]., gets no finding.",
+                  "A space that two rules could find gets one finding."
                 ]
               }
             ]
@@ -55,7 +55,11 @@
     "The description of the pull request says each change, the other rules that the preset turns on, and what was run, in the shape of the recent pull requests.",
     "A full-width space at the start of a later line of a quote before a bracket stays without a finding, as Markdown writers seldom indent a line of a quote with it, and the rule would have to tell it from the indentation of the quote.",
     "A space around a bracket inside emphasis or strong in a paragraph or a list item gets a finding of the rule, as Issue #39 asks for each place of the text, the preset reads none of it, and the rule already reads emphasis and strong in a heading and a table; this replaces the earlier choice to leave it out.",
-    "The lock keeps textlint-rule-ja-space-between-half-and-full-width at 3.0.4 for the rule of the checks, apart from the 3.1.0 that the preset brings, as the copy of the preset is off and a bump is outside this work."
+    "The lock keeps textlint-rule-ja-space-between-half-and-full-width at 3.0.4 for the rule of the checks, apart from the 3.1.0 that the preset brings, as the copy of the preset is off and a bump is outside this work.",
+    "The user chose that the rule reads all the text of a file in any part, with the bracket rule of the preset (ja-no-space-around-parentheses) off, in place of reading only the places that the preset skips, as a list of places left gaps such as strikethrough and was hard to follow; this replaces each earlier decision on which places the rule reads.",
+    "The user chose that the rule takes as brackets （）［］「」『』【】〈〉《》“” and the half-width ()[], as the half-width () is common in Japanese text and the preset missed it; a half-width bracket gets a finding only where the other side of the space is full-width, so English text gets none.",
+    "A multi-line title of the front matter stays without a finding, as front-matter-title.mjs, which this work doesn't change, gives the rules only a one-line title.",
+    "The rule reads the alt text of an image too, as a writer reads it as text of the file and the README says the rule reads any part of the text."
   ],
   "rn": "0.13.0"
 }

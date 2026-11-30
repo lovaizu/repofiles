@@ -29,4 +29,12 @@ _設定は「ファイル」に書く_。
 
 _read [1] first_.
 
+~~設定は「ファイル」に書く~~。
+
+設定は【ファイル】と“ファイル”と(ファイル)に書く。
+
+Use the (default) value [1], as “the guide” says.
+
+![画像は「ファイル」に書く](./pass-japanese.md)と![See [1] first](./pass-japanese.md)と![](./pass-japanese.md)
+
 [設定]: ./pass-japanese.md
