@@ -12,7 +12,8 @@
               "A Japanese file with words such as 効く, 検査 and 土台 gets a finding for each word, which stops the commit.",
               "A Japanese text of a lovaizu repository in use, and each pass case of the tests, gets no new finding.",
               "A comma after a short topic gets no second finding, as ja-no-unneeded-comma already finds it."
-            ]
+            ],
+            "stage": "enough"
           }
         ]
       }
