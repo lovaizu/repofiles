@@ -26,7 +26,8 @@
               "An English file with words such as delve, leverage, rich tapestry and seamless integration gets a finding for each that stops the commit.",
               "An English text of this repository and each pass case of the tests gets no new finding that stops it.",
               "No other rule of ai-tells gives a finding."
-            ]
+            ],
+            "stage": "enough"
           }
         ]
       }
@@ -50,7 +51,8 @@
     "English uses the Vale style ai-tells of tbhb/vale-ai-tells v1.37.0, the newest release (MIT, about 100 public repositories name it in their .vale.ini, kept up), as p1ass makes no English version and its word list rests on research and a measure of false findings on texts written before LLMs; the user accepted that it is not yet a standard like the Google style.",
     "ai-tells comes in by mise with a pinned version and checksum, as the Google style does, not by vale sync.",
     "Only its four rules of words run, OverusedVocabulary, OverusedVocabularyVerbs, AICompoundPhrases and AIAdjectiveNounPairs, as its other rules on metaphor and structure give many false findings and the user asked for the words; OverusedVocabularyVerbs is a word list like the other three and alone finds a verb such as leverage, which the user was shown as an example, as the generator found.",
-    "The README names the rules of ai-tells that don't run by what they look at as a whole, such as metaphor, puffery, punctuation and the shape of a sentence, not by metaphor and the shape of a sentence alone, as the evaluator found that they look at more."
+    "The README names the rules of ai-tells that don't run by what they look at as a whole, such as metaphor, puffery, punctuation and the shape of a sentence, not by metaphor and the shape of a sentence alone, as the evaluator found that they look at more.",
+    "The user's way to check holds for English as for Japanese: an English file in a repository with delve, leverages, rich tapestry and seamless integration gets a finding for each that stops the commit, which the evaluator and the orchestrator saw; the user needs no try of their own. Vale reads no file outside the repository, as on main, which is outside this work."
   ],
   "rn": "0.13.0"
 }
