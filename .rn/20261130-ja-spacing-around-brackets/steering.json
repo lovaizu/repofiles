@@ -16,7 +16,7 @@
                   "A Japanese text with no such space, such as the texts of this repository, gets no new finding.",
                   "A space between a half-width and a full-width character gets one finding, not two."
                 ],
-                "stage": "trying"
+                "stage": "enough"
               }
             ]
           },
@@ -48,7 +48,9 @@
     "The work records of rn under .rn/ stay in the pull request, as rn keeps each record of the work on its branch.",
     "In a heading, the text of a link and a cell of a table, the rule reads the text inside emphasis and strong too, and the text of a reference link, as a writer reads those as text of the same place; a link inside a heading or a cell still gets one finding. The comment of the rule says what it finds, not that a heading gets the findings of a paragraph, as a half-width bracket between half-width characters gets none.",
     "A space inside emphasis or strong in a paragraph stays out of this work, as Issue #39 names a title, a heading, the text of a link and a table, and the preset holds the paragraph.",
-    "In a heading and a cell of a table, the rule finds a space whose bracket stands across the edge of emphasis or strong, such as ## 設定 _（ファイル）_ に書く and **（必須）** in a cell, as such text is common in a table and the writer sees one text."
+    "In a heading and a cell of a table, the rule finds a space whose bracket stands across the edge of emphasis or strong, such as ## 設定 _（ファイル）_ に書く and **（必須）** in a cell, as such text is common in a table and the writer sees one text.",
+    "The other rules of the preset, such as ja-no-space-around-slash and ja-no-space-between-full-width, stay on by its defaults, as no repository that runs the checks of Japanese gets a new finding (articles gets none), and the findings came only from lovaizu/outputs, which is archived.",
+    "The check that the user chose passed: a Japanese file with a space in each place that Issue #39 names gets a finding for each space, and the check stops it; the user needs no try of their own."
   ],
   "rn": "0.13.0"
 }
