@@ -1,0 +1,53 @@
+{
+  "ost": {
+    "outcome": "A writer in any lovaizu repository posts an Issue or a pull request to any repository, and the Claude Code hook checks the text with the checks of its own language, so that only real findings stop it (Issue #40).",
+    "opportunities": [
+      {
+        "opportunity": "An English text that goes from a Japanese repository to an English repository gets the English checks, not the Japanese checks, and a Japanese text that goes the other way gets the Japanese checks.",
+        "solutions": [
+          {
+            "solution": "The hook picks english or japanese for each text by its main language: outside code, the count of Japanese characters against the count of English words. A repository no longer names the checks of the hook in args.",
+            "target": true,
+            "assumptions": [
+              "From mamezou-tech/nudge, gh issue create -R lovaizu/repofiles with an English body gets no finding of a Japanese rule.",
+              "A Japanese text that goes to an English repository gets the Japanese checks, not the English checks.",
+              "An English text with Japanese only in code or in a few quoted words, such as Issue #39, gets the English checks.",
+              "A Japanese text with English terms, such as README or setup.sh, gets the Japanese checks."
+            ]
+          }
+        ]
+      },
+      {
+        "opportunity": "A user whose text the hook judges as the wrong language can set the language for it, such as by a file path."
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Write in README.md how the Claude Code hook picks the check of each text by its main language outside code, and drop the args of the job claude-code from Settings of a repository.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
+    },
+    {
+      "id": "002",
+      "task": "Make claude.sh pick english or japanese for each text by its main language outside code, the count of Japanese characters against the count of English words, and stop reading args.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "003",
+      "task": "Add cases to tests/claude.sh: an English text, a Japanese text, an English text with Japanese in code or a few quoted words, and a Japanese text with English terms, each checked by the check of its language alone.",
+      "kind": "test-implementation",
+      "refactor": "refactor-code"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
+    "The work closes Issue #40, with its State when done as the goal.",
+    "The hook picks the check by the language of the text itself, as LanguageTool and franc pick a language from the text, not by the settings of the target repository or a table of targets.",
+    "The hook no longer reads args of the job claude-code: it picks english or japanese for each text, apart from the args and skip of the jobs.",
+    "A mixed text gets the check of its main language: outside code blocks and inline code, the count of Japanese characters against the count of English words."
+  ],
+  "rn": "0.13.0"
+}
