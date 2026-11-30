@@ -1,0 +1,69 @@
+{
+  "ost": {
+    "outcome": "A writer in any repository that uses repofiles commits a Japanese text, and the checks find each space next to a full-width character around a bracket, code and a link, in each place of the text, including the title, a heading, the text of a link and a table, so that no such space stays in the text (Issue #39).",
+    "opportunities": [
+      {
+        "opportunity": "A space such as 設定は （ファイル） に書く, `setup.sh` を流す or 詳しくは [README](README.md) を読む stays in a Japanese text, as the checks find none of them.",
+        "children": [
+          {
+            "opportunity": "A space around a bracket, code or a link in a paragraph or a list item stays in the text.",
+            "solutions": [
+              {
+                "solution": "The checks of Japanese run textlint-rule-preset-ja-spacing, which finds each of the 5 spaces of the example of Issue #39 in body text.",
+                "target": true,
+                "assumptions": [
+                  "Each of the 5 spaces of the example of Issue #39 in a paragraph gets a finding that stops the commit.",
+                  "A Japanese text with no such space, such as the texts of this repository, gets no new finding.",
+                  "A space between a half-width and a full-width character gets one finding, not two."
+                ]
+              }
+            ]
+          },
+          {
+            "opportunity": "A space around a bracket in a heading, the text of a link or a table, and a space around a bracket, code or a link in the title of the front matter, stays in the text, as the preset doesn't read those places.",
+            "solutions": [
+              {
+                "solution": "A rule of repofiles finds a space next to a full-width character around a bracket in a heading, the text of a link and a cell of a table, and around a bracket, code and a link in the title of the front matter.",
+                "assumptions": [
+                  "A space around a bracket in a heading, the text of a link or a cell of a table gets a finding that stops the commit.",
+                  "A space around a bracket, code or a link in the title of the front matter gets a finding that stops the commit.",
+                  "A space that the preset finds gets one finding, not two."
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Run textlint-rule-preset-ja-spacing 3.1.0 in the checks of Japanese, with its copy of ja-space-between-half-and-full-width off, list it in What the checks check of the README, and put the rule of repofiles for the places the preset doesn't read in place, with its test case, each part that a later task makes marked TODO.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "002",
+      "task": "Make the rule of repofiles find a space next to a full-width character around a bracket in a heading, the text of a link and a cell of a table.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "003",
+      "task": "Make the rule of repofiles find a space next to a full-width character around a bracket, code and a link in the title of the front matter.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
+    "The work closes Issue #39, with its State when done as the goal.",
+    "The checks find the spaces of body text by textlint-rule-preset-ja-spacing, an existing rule (MIT, kept up, 3.1.0 of 2026-11-15), and the spaces of the places it doesn't read by a rule of repofiles, as the user agreed.",
+    "The preset's copy of ja-space-between-half-and-full-width is off, as the repository already runs that rule with lintStyledNode: true.",
+    "The rule of repofiles reads only the places that the preset doesn't read, so that a space gets one finding: brackets in a heading, the text of a link and a cell of a table, and brackets, code and links in the title of the front matter.",
+    "The user checks the result by a Japanese file with a space in each place that Issue #39 names, which the check of japanese stops.",
+    "The work records of rn under .rn/ stay in the pull request, as rn keeps each record of the work on its branch."
+  ],
+  "rn": "0.13.0"
+}
