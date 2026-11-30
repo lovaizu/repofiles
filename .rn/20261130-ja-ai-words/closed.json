@@ -27,6 +27,16 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Run the rules OverusedVocabulary, OverusedVocabularyVerbs, AICompoundPhrases and AIAdjectiveNounPairs of the Vale style ai-tells v1.37.0 in the checks of English, installed by mise as the Google style is, list them in What the checks check of the README, and add a test case that their words fail.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
     }
   ]
 }

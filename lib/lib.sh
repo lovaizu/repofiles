@@ -1,20 +1,27 @@
 # The checks of prose.sh. Vale checks the English with the Google developer
-# documentation style, textlint checks the Japanese, and lychee checks the
-# links. Each check adds its findings to $fails or $shows, by the level that
-# the tool gives them, and a note for each file that it didn't check to
-# $notes. Run install.sh first, as prose.sh does.
+# documentation style and the rules of words of ai-tells, textlint checks
+# the Japanese, and lychee checks the links. Each check adds its findings
+# to $fails or $shows, by the level that the tool gives them, and a note
+# for each file that it didn't check to $notes. Run install.sh first, as
+# prose.sh does.
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 . "$root/lib/paths.sh"
-# The tools of mise.toml, and the Google style where Vale looks for it.
+# The tools of mise.toml.
 eval "$(mise -C "$root" env -s bash)"
-VALE_STYLES_PATH="$(mise -C "$root" where http:vale-google)"
-export VALE_STYLES_PATH
 fails=""
 shows=""
 notes=()
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
+
+# Vale looks for a style in one directory beside the StylesPath of its
+# settings, VALE_STYLES_PATH, so this directory links there the Google style
+# and ai-tells, which mise installs apart.
+mkdir "$work/styles"
+ln -s "$(mise -C "$root" where http:vale-google)/Google" "$work/styles/Google"
+ln -s "$(mise -C "$root" where http:vale-ai-tells)/styles/ai-tells" "$work/styles/ai-tells"
+export VALE_STYLES_PATH="$work/styles"
 
 # Vale reads vale/.vale.ini as its user-level file, through
 # XDG_CONFIG_HOME, and lays the settings of the repository over it. The

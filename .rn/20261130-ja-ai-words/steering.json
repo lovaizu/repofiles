@@ -20,7 +20,7 @@
         "opportunity": "A word or phrase that AI agents often write in English, such as delve, leverage, rich tapestry or seamless integration, stays in an English text, as the Google style finds none of them.",
         "solutions": [
           {
-            "solution": "The checks of English run the rules OverusedVocabulary, AICompoundPhrases and AIAdjectiveNounPairs of the Vale style ai-tells (tbhb/vale-ai-tells) v1.37.0 alongside the Google style, and no other rule of it.",
+            "solution": "The checks of English run the rules of words of the Vale style ai-tells (tbhb/vale-ai-tells) v1.37.0, OverusedVocabulary, OverusedVocabularyVerbs, AICompoundPhrases and AIAdjectiveNounPairs, alongside the Google style, and no other rule of it.",
             "target": true,
             "assumptions": [
               "An English file with words such as delve, leverage, rich tapestry and seamless integration gets a finding for each that stops the commit.",
@@ -32,15 +32,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "004",
-      "task": "Run the rules OverusedVocabulary, AICompoundPhrases and AIAdjectiveNounPairs of the Vale style ai-tells v1.37.0 in the checks of English, installed by mise as the Google style is, list them in What the checks check of the README, and add a test case that their words fail.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "entry": "01-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
     "The work closes Issue #38, with its State when done as the goal.",
@@ -56,8 +48,9 @@
     "Its no-short-topic-comma stays off by the preset's own default, with no setting of repofiles, as the inspector found that the preset already turns it off and a setting of true doesn't turn it on; the README, the comment of tests/run.sh and the description of the pull request say no reason of repofiles for it, as there is no choice of repofiles to explain. This replaces the earlier choice to turn it off in .textlintrc.json.",
     "The checks of English find the words that AI agents often write too, in this pull request, as the user chose after asking whether English had a counterpart.",
     "English uses the Vale style ai-tells of tbhb/vale-ai-tells v1.37.0, the newest release (MIT, about 100 public repositories name it in their .vale.ini, kept up), as p1ass makes no English version and its word list rests on research and a measure of false findings on texts written before LLMs; the user accepted that it is not yet a standard like the Google style.",
-    "Only its three rules of words run, OverusedVocabulary, AICompoundPhrases and AIAdjectiveNounPairs, as its other rules on metaphor and structure give many false findings and the user asked for the words.",
-    "ai-tells comes in by mise with a pinned version and checksum, as the Google style does, not by vale sync."
+    "ai-tells comes in by mise with a pinned version and checksum, as the Google style does, not by vale sync.",
+    "Only its four rules of words run, OverusedVocabulary, OverusedVocabularyVerbs, AICompoundPhrases and AIAdjectiveNounPairs, as its other rules on metaphor and structure give many false findings and the user asked for the words; OverusedVocabularyVerbs is a word list like the other three and alone finds a verb such as leverage, which the user was shown as an example, as the generator found.",
+    "The README names the rules of ai-tells that don't run by what they look at as a whole, such as metaphor, puffery, punctuation and the shape of a sentence, not by metaphor and the shape of a sentence alone, as the evaluator found that they look at more."
   ],
   "rn": "0.13.0"
 }
