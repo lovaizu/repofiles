@@ -27,7 +27,7 @@
               "An English text of this repository and each pass case of the tests gets no new finding that stops it.",
               "No other rule of ai-tells gives a finding."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
