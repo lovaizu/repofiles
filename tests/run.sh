@@ -140,8 +140,8 @@ grep -qF "Vale on lefthook.yml" <<<"$out" && { echo "Failed: the checks should l
 # own, as do the title of the front matter, the heading and the table, and
 # a repository changes the rule in its settings, as any other rule. With
 # the rule off, a comma after a short topic, such as 設定は、, gets no
-# finding, as no-short-topic-comma of textlint-rule-preset-ai-words-ja is
-# off.
+# finding, as textlint-rule-preset-ai-words-ja turns its
+# no-short-topic-comma off by default.
 mkdir -p "$tmp/comma"
 cp "$here/cases/japanese/fail-japanese-comma.md" "$tmp/comma/"
 run_in "$tmp/comma" japanese fail-japanese-comma.md

@@ -24,7 +24,6 @@
     "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
     "The work closes Issue #38, with its State when done as the goal.",
     "The checks find the words by textlint-rule-preset-ai-words-ja 1.2.1, the newest on npm (MIT, about 30k downloads a week, kept up), as no other rule for the words of AI writing in Japanese has its use, and it shares no word with preset-ai-writing.",
-    "Its no-short-topic-comma stays off, as ja-no-unneeded-comma already finds the same commas and each would get two findings.",
     "The pass case tests/cases/japanese/pass-japanese-comma.md takes another word for 検査, as it tests commas, not the word.",
     "No dictionaryPath support goes into config.mjs, as no one asked for words of their own.",
     "The user checks the result by a Japanese file with words such as 効く, 検査 and 土台, which the check of Japanese stops with a finding for each word, and by no new finding in the Japanese texts of the lovaizu repositories in use; the user needs no try of their own.",
@@ -32,7 +31,8 @@
     "The test cases fail-japanese-comma.md and fail-japanese.md take 処理 for 検査 and 適用されます for 効きます too, as they test commas and the levels of a finding, not the words, and the new rule stopped them.",
     "Assumption 2 holds as far as a look shows: of the lovaizu repositories in use, only ccpm holds Japanese Markdown, which gets no finding of the new rule, and articles holds no Japanese text yet.",
     "The Japanese text of the hook test in tests/claude.sh takes 適用されます for 効きます, as its copy in fail-japanese.md does, so that the test gets only the finding it's named for and a reviewer sees both copies alike, as the inspector found; this replaces the earlier choice to keep 効きます.",
-    "The description of the pull request says each change, why no-short-topic-comma is off, the reworded cases, the records under .rn/, and what was run, in the shape of the recent pull requests."
+    "The description of the pull request says each change, why no-short-topic-comma is off, the reworded cases, the records under .rn/, and what was run, in the shape of the recent pull requests.",
+    "Its no-short-topic-comma stays off by the preset's own default, with no setting of repofiles, as the inspector found that the preset already turns it off and a setting of true doesn't turn it on; the README, the comment of tests/run.sh and the description of the pull request say no reason of repofiles for it, as there is no choice of repofiles to explain. This replaces the earlier choice to turn it off in .textlintrc.json."
   ],
   "rn": "0.13.0"
 }

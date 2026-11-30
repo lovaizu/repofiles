@@ -18,6 +18,15 @@
       "next": "evaluator",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Write the preset-ai-words-ja of textlint/.textlintrc.json as true, drop the README's sentence on why its no-short-topic-comma is off, and make the comment of tests/run.sh on a comma after a short topic say that the preset turns no-short-topic-comma off by default.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

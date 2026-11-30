@@ -1,0 +1,8 @@
+{
+  "result": "made",
+  "files": [
+    "textlint/.textlintrc.json",
+    "README.md",
+    "tests/run.sh"
+  ]
+}
