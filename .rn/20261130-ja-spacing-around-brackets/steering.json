@@ -50,7 +50,11 @@
     "A space inside emphasis or strong in a paragraph stays out of this work, as Issue #39 names a title, a heading, the text of a link and a table, and the preset holds the paragraph.",
     "In a heading and a cell of a table, the rule finds a space whose bracket stands across the edge of emphasis or strong, such as ## 設定 _（ファイル）_ に書く and **（必須）** in a cell, as such text is common in a table and the writer sees one text.",
     "The other rules of the preset, such as ja-no-space-around-slash and ja-no-space-between-full-width, stay on by its defaults, as no repository that runs the checks of Japanese gets a new finding (articles gets none), and the findings came only from lovaizu/outputs, which is archived.",
-    "The check that the user chose passed: a Japanese file with a space in each place that Issue #39 names gets a finding for each space, and the check stops it; the user needs no try of their own."
+    "The check that the user chose passed: a Japanese file with a space in each place that Issue #39 names gets a finding for each space, and the check stops it; the user needs no try of their own.",
+    "A quote is a place of the text that Issue #39's goal holds, so the rule finds a space around a bracket in a quote too, as the inspector found that neither rule does.",
+    "The rule keeps the id ja-no-space-around-brackets, though in the title it also gives the findings of code and links with the messages of the preset, as each message says what to fix and the README says what the rule finds.",
+    "The description of the pull request says each change, the other rules that the preset turns on, and what was run, in the shape of the recent pull requests.",
+    "A full-width space at the start of a later line of a quote before a bracket stays without a finding, as Markdown writers seldom indent a line of a quote with it, and the rule would have to tell it from the indentation of the quote."
   ],
   "rn": "0.13.0"
 }

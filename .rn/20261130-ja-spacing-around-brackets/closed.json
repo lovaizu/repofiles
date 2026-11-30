@@ -29,6 +29,16 @@
       "evaluated": 1,
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make the rule of repofiles find a space next to a full-width character around a bracket in a quote, which the preset skips, with a test case, and make the item of the preset in the README say what it finds: around a bracket in a paragraph and a list item, around code and a link wherever they stand, and its other rules by their defaults, such as ja-no-space-around-slash.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }

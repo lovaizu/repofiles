@@ -3,8 +3,9 @@
 // that textlint-rule-preset-ja-spacing doesn't read. The preset finds such
 // a space in a paragraph and a list item, so the rule reads only the other
 // places, and each space gets one finding: around a bracket in a heading,
-// the text of a link and a cell of a table, and around a bracket, code and
-// a link in the title of the front matter. Issue #39 holds the problem.
+// the text of a link, a cell of a table and a quote, and around a bracket,
+// code and a link in the title of the front matter. Issue #39 holds the
+// problem.
 //
 // check.mjs loads the rule with the modules of textlint: the default
 // export takes the function require of those modules, and returns the rule.
@@ -29,11 +30,20 @@ function isSpaceAroundBracket(bracket, other) {
   return fullWidth.test(bracket) || (other !== undefined && fullWidth.test(other));
 }
 
+// Whether the space at index $i of text $text stands in the indentation of
+// a line after the first, before any text, such as the indentation of a
+// list item or the space after > in a quote, which is no space of the
+// sentence.
+function isIndentation(text, i) {
+  const start = text.lastIndexOf("\n", i - 1);
+  return start !== -1 && /^[ \t\u3000>]*$/.test(text.slice(start + 1, i + 1));
+}
+
 // The index of each space in text $text that gets a finding.
 function spacesAroundBrackets(text) {
   const found = [];
   for (let i = 0; i < text.length; i++) {
-    if (!spaces.includes(text[i])) continue;
+    if (!spaces.includes(text[i]) || isIndentation(text, i)) continue;
     const before = text[i - 1];
     const after = text[i + 1];
     if (isSpaceAroundBracket(after, before) || isSpaceAroundBracket(before, after)) found.push(i);
@@ -137,6 +147,12 @@ export default (require) => (context) => {
       // The heading of the title is the only one inside the front matter.
       if (frontMatter && node.range[0] < frontMatter.range[1]) checkTitle(node.children[0]);
       else check(node);
+    },
+    [Syntax.Paragraph](node) {
+      // The preset skips a paragraph in a quote, a list item in a quote too.
+      for (let parent = node.parent; parent; parent = parent.parent) {
+        if (parent.type === Syntax.BlockQuote) return check(node);
+      }
     },
     [Syntax.Link]: check,
     [Syntax.LinkReference]: check,
