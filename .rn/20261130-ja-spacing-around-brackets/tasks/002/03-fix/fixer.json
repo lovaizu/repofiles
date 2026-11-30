@@ -1,0 +1,8 @@
+{
+  "result": "made",
+  "files": [
+    "textlint/no-space-around-brackets.mjs",
+    "tests/cases/japanese/fail-japanese-spacing-brackets.md",
+    "tests/run.sh"
+  ]
+}

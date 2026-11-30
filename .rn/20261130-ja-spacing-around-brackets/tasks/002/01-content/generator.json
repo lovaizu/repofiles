@@ -1,0 +1,11 @@
+{
+  "result": "made",
+  "files": [
+    "textlint/no-space-around-brackets.mjs",
+    "tests/run.sh",
+    "tests/cases/japanese/fail-japanese-spacing-brackets.md",
+    "tests/cases/japanese/pass-japanese-spacing-brackets.md",
+    "README.md",
+    ".rn/20261130-ja-spacing-around-brackets/tasks/002/01-content/generator.json"
+  ]
+}

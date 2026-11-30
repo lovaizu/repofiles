@@ -9,6 +9,16 @@
       "evaluated": 1,
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make the rule of repofiles find a space next to a full-width character around a bracket in a heading, the text of a link and a cell of a table.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
     }
   ]
 }
