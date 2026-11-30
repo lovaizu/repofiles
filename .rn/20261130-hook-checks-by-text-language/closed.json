@@ -19,6 +19,16 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Make claude.sh read the languages from the stdout of textlint/language.mjs alone, and show its stderr only when it fails, so that a warning of Node never puts a text out of step with its language and lets it pass unchecked.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }

@@ -111,6 +111,11 @@ chmod +x "$dir/bin/bash"
 PATH="$dir/bin:$PATH" expect "gh pr create --title 'Add it' --body 'Use a tool, e.g. Vale.'" "Google.Latin (error)"
 grep -q "prose.sh english " "$dir/bash.log" || { echo "Failed: the hook should run prose.sh with the bash on PATH, but that bash ran only:"; cat "$dir/bash.log"; failed=1; }
 
+# A warning that Node prints, such as of a deprecation, goes to stderr, and
+# the hook still checks each text with the check of its language.
+printf 'process.emitWarning("A warning of the test");\n' >"$dir/warn.cjs"
+NODE_OPTIONS="--require $dir/warn.cjs" expect "gh pr create --title 'Add it' --body 'Use a tool, e.g. Vale.'" "Google.Latin (error)"
+
 # TODO: the cases of the language of each text, each checked by the check
 # of its language alone: an English text, a Japanese text, an English text
 # with Japanese in code or in a few quoted words, and a Japanese text with

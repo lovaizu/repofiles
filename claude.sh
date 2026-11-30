@@ -55,10 +55,18 @@ done < <(jq -c '.[]' <<<"$texts")
 # the hook checks, so no text gets the links check.
 languages=()
 if [ "${#files[@]}" -gt 0 ]; then
-  if out="$(node "$here/textlint/language.mjs" "$textlint_dir/node_modules" "${files[@]}" 2>&1)"; then
-    mapfile -t languages <<<"$out"
-  else
-    reason+="The hook couldn't find the language of the texts, so it didn't check them. Node printed this. Fix: run $here/install.sh again, and if the hook still fails, report it with this message in an issue of $issues."$'\n'"$out"$'\n\n'
+  # The languages come from stdout alone, one line for each text, as Node
+  # writes a warning, such as of a deprecation, to stderr, which would put a
+  # text out of step with its language.
+  out="$(node "$here/textlint/language.mjs" "$textlint_dir/node_modules" "${files[@]}" 2>"$work/err")"
+  status=$?
+  mapfile -t languages <<<"$out"
+  # A line too many or too few, or a word other than english or japanese,
+  # would give a text the check of another language or none, so the hook
+  # checks no text.
+  if [ "$status" -ne 0 ] || [ "${#languages[@]}" -ne "${#files[@]}" ] || grep -vqxE 'english|japanese' <<<"$out"; then
+    languages=()
+    reason+="The hook couldn't find the language of the texts, so it didn't check them: textlint/language.mjs should print english or japanese for each of the ${#files[@]} texts, one a line. Node printed this. Fix: run $here/install.sh again, and if the hook still fails, report it with this message in an issue of $issues."$'\n'"  stdout:"$'\n'"$(sed 's/^/    /' <<<"$out")"$'\n'"  stderr:"$'\n'"$(sed 's/^/    /' "$work/err")"$'\n\n'
   fi
 fi
 # prose.sh runs with the bash on PATH, as the pre-commit jobs run it with
