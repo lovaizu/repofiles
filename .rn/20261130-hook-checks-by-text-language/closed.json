@@ -29,6 +29,16 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Add cases to tests/claude.sh: an English text, a Japanese text, an English text with Japanese in code or a few quoted words, and a Japanese text with English terms, each checked by the check of its language alone; the denials when the hook cannot find the language of the texts, as when Node fails with its stderr shown, or prints a line too many or a word other than english or japanese; and that a warning of Node on stderr never shows when the language is found.",
+      "kind": "test-implementation",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }

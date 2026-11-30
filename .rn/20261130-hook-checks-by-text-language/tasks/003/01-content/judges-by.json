@@ -1,0 +1,53 @@
+{
+ "what": "The developers learn from a test that runs the product whole, such as an E2E test or a performance test, what the product does, as each run ran as they meant and measured what their decision takes.",
+ "critical_success_factors": [
+  {
+   "what": "The test is built back from the decision that its report serves.",
+   "necessary_conditions": [
+    {
+     "id": "N1",
+     "about": "Report",
+     "what": "Does the report state the decision it serves, and give each value for it with the runs it's counted from and the place in each run's records?"
+    },
+    {
+     "id": "N2",
+     "about": "Records",
+     "what": "Does each run keep, in a form a program reads, every record that a value of the report is counted or checked from, with what the run took?"
+    }
+   ]
+  },
+  {
+   "what": "Each value counts only runs that ran as meant, by checks that are themselves shown right.",
+   "necessary_conditions": [
+    {
+     "id": "N3",
+     "about": "Checks of a run",
+     "what": "Does a check by code show, for each run from its records, that it ran as the case means, and does the report count a value only from the runs that pass it?"
+    },
+    {
+     "id": "N4",
+     "about": "Checks and judges",
+     "what": "Does each check by code, each judge, and each stand-in give the right result on kept records whose answer is known, before any run relies on it?"
+    }
+   ]
+  },
+  {
+   "what": "The test grows to its full size only on stages that held.",
+   "necessary_conditions": [
+    {
+     "id": "N5",
+     "about": "Stages",
+     "what": "Did each stage, from one pilot run to the size that the agreed testing sets, start only once the stage before showed each run running as meant and each value matching its records?"
+    }
+   ]
+  }
+ ],
+ "outcome": "A writer in any lovaizu repository posts an Issue or a pull request to any repository, and the Claude Code hook checks the text with the checks of its own language, so that only real findings stop it (Issue #40).",
+ "solution": "The hook picks english or japanese for each text by its main language: outside code, the count of Japanese characters against the count of English words. A repository no longer names the checks of the hook in args.",
+ "assumptions": [
+  "From mamezou-tech/nudge, gh issue create -R lovaizu/repofiles with an English body gets no finding of a Japanese rule.",
+  "A Japanese text that goes to an English repository gets the Japanese checks, not the English checks.",
+  "An English text with Japanese only in code or in a few quoted words, such as Issue #39, gets the English checks.",
+  "A Japanese text with English terms, such as README or setup.sh, gets the Japanese checks."
+ ]
+}

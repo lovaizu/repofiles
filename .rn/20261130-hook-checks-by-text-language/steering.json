@@ -43,16 +43,11 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "task": "Add cases to tests/claude.sh: an English text, a Japanese text, an English text with Japanese in code or a few quoted words, and a Japanese text with English terms, each checked by the check of its language alone; the denials when the hook cannot find the language of the texts, as when Node fails with its stderr shown, or prints a line too many or a word other than english or japanese; and that a warning of Node on stderr never shows when the language is found.",
-      "kind": "test-implementation",
-      "refactor": "refactor-code"
-    },
-    {
       "id": "004",
       "task": "Let a repository name glob=language pairs in args of the job claude-code in its lefthook-repo.yml, so that the hook checks a --body-file text whose path matches with that language; say it in README.md and claude-code.yml, and test it in tests/claude.sh.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content"
     },
     {
       "id": "005",
