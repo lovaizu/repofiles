@@ -18,14 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Run textlint-rule-preset-ai-words-ja 1.2.1 in the checks of Japanese with its no-short-topic-comma off, list it in What the checks check of the README, add a test case that each word of it fails, and reword the pass case that its word 検査 would stop.",
-      "kind": "code",
-      "refactor": "refactor-code"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
     "The work closes Issue #38, with its State when done as the goal.",
@@ -34,7 +27,10 @@
     "The pass case tests/cases/japanese/pass-japanese-comma.md takes another word for 検査, as it tests commas, not the word.",
     "No dictionaryPath support goes into config.mjs, as no one asked for words of their own.",
     "The user checks the result by a Japanese file with words such as 効く, 検査 and 土台, which the check of Japanese stops with a finding for each word, and by no new finding in the Japanese texts of the lovaizu repositories in use; the user needs no try of their own.",
-    "The work records of rn under .rn/ stay in the pull request, as rn keeps each record of the work on its branch."
+    "The work records of rn under .rn/ stay in the pull request, as rn keeps each record of the work on its branch.",
+    "The test cases fail-japanese-comma.md and fail-japanese.md take 処理 for 検査 and 適用されます for 効きます too, as they test commas and the levels of a finding, not the words, and the new rule stopped them.",
+    "The Japanese text of the hook test in tests/claude.sh keeps 効きます, though it now gets a finding of no-ai-words too, as the test still finds the denial it's named for and passes; a change adds nothing its reader needs.",
+    "Assumption 2 holds as far as a look shows: of the lovaizu repositories in use, only ccpm holds Japanese Markdown, which gets no finding of the new rule, and articles holds no Japanese text yet."
   ],
   "rn": "0.13.0"
 }

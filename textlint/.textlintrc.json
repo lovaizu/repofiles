@@ -10,6 +10,9 @@
       "ja-space-between-half-and-full-width": false
     },
     "@textlint-ja/preset-ai-writing": true,
+    "preset-ai-words-ja": {
+      "no-short-topic-comma": false
+    },
     "@textlint-ja/no-synonyms": true,
     "ja-hiragana-keishikimeishi": true,
     "ja-hiragana-hojodoushi": true,

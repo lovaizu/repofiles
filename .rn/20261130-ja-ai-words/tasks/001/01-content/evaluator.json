@@ -1,0 +1,58 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "  - [`textlint-rule-preset-ai-words-ja`](https://github.com/p1ass/textlint-rule-preset-ai-words-ja), which finds a word or a phrase that AI agents often write in Japanese, such as 効く, 検査, or 土台, in each of its forms, such as 効きます. Its `no-short-topic-comma` is off, as `ja-no-unneeded-comma` finds the same commas",
+        "# Each word and phrase of the list of textlint-rule-preset-ai-words-ja",
+        "# gets one finding of ai-words-ja/no-ai-words, in a form other than its"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "A `.vale.ini` or `.textlintrc` in the repository changes the rules of the check of its directory and below. The docs of [Vale](https://vale.sh/docs/vale-ini) and [textlint](https://textlint.org/docs/configuring) say how to write each file.",
+        "    \"preset-ai-words-ja\": {",
+        "      \"no-short-topic-comma\": false"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "    \"textlint-rule-preset-ai-words-ja\": \"1.2.1\",",
+        "    \"preset-ai-words-ja\": {",
+        "      \"no-short-topic-comma\": false"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "run_in \"$here/cases/japanese\" japanese fail-japanese-ai-words.md",
+        "  \"- Line 39, ai-words-ja/no-ai-words (error): \\\"検査\\\" $ai_message\" \\",
+        "# finding, as no-short-topic-comma of textlint-rule-preset-ai-words-ja is",
+        "処理は速い、ただしメモリの使用量が多い。"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "run_in \"$here/cases/japanese\" japanese fail-japanese-ai-words.md",
+        "  out=\"$(cd \"$dir\" && \"$here/../prose.sh\" \"$@\" 2>&1)\""
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "    \"textlint-rule-preset-ai-words-ja\": \"1.2.1\",",
+        "  mise -C \"$root\" exec -- npm ci --prefix \"$part\" --ignore-scripts --no-audit --no-fund --loglevel=error >/dev/null"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N6",
+      "good_when": "The test of the Claude Code hook that shows ja-technical-writing/no-mix-dearu-desumasu on a gh issue create body gets that finding alone, as its copy in tests/cases/japanese/fail-japanese.md now does. Now the same sentence in tests/claude.sh, この設定はすべてのファイルに効きます。この設定はルートに置くものである。, also gets ai-words-ja/no-ai-words for 効く. A maintainer who reads that case sees a denial caused by two rules, while the case names only one."
+    }
+  ]
+}

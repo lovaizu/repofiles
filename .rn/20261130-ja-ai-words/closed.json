@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Run textlint-rule-preset-ai-words-ja 1.2.1 in the checks of Japanese with its no-short-topic-comma off, list it in What the checks check of the README, add a test case that each word of it fails, and reword the pass case that its word 検査 would stop.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    }
+  ]
+}
