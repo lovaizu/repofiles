@@ -230,9 +230,38 @@ findings "fail-japanese-spacing-brackets.md" \
   "- Line 27, ja-no-space-around-brackets (error): $brackets_message" \
   "- Line 31, ja-no-space-around-brackets (error): $brackets_message" \
   "- Line 31, ja-no-space-around-brackets (error): $brackets_message"
-# TODO: A space next to a full-width character around a bracket, code and
-# a link in the title of the front matter, quoted or not, gets one finding
-# of ja-no-space-around-brackets each, at the line of the title.
+# Each space of the example of Issue #39 in the title of the front matter,
+# around the brackets, the code and the link, quoted or not, gets one
+# finding of ja-no-space-around-brackets, at the line of the title, with
+# the message that the preset gives the same space in a paragraph.
+mkdir -p "$tmp/title-spacing"
+issue_title='設定は （ファイル） に書く、先に `setup.sh` を流す、詳しくは [README](README.md) を読む'
+for title in "$issue_title" "'$issue_title'" "\"$issue_title\""; do
+  printf -- '---\nlayout: post\ntitle: %s\n---\n\nAPIの設定を読みます。\n' "$title" >"$tmp/title-spacing/title.md"
+  run_in "$tmp/title-spacing" japanese title.md
+  findings "the title $title" \
+    "- Line 3, ja-no-space-around-brackets (error): $brackets_message" \
+    "- Line 3, ja-no-space-around-brackets (error): $brackets_message" \
+    "- Line 3, ja-no-space-around-brackets (error): インラインコードの前にスペースを入れません。" \
+    "- Line 3, ja-no-space-around-brackets (error): インラインコードの後にスペースを入れません。" \
+    "- Line 3, ja-no-space-around-brackets (error): リンクの前にスペースを入れません。" \
+    "- Line 3, ja-no-space-around-brackets (error): リンクの後にスペースを入れません。"
+done
+# In the title, each space next to a full-width character gets one finding
+# of ja-no-space-around-brackets, by the title of its case:
+# - a space around a bracket in the text of a link.
+# - a space between code and a full-width bracket, which gets one finding,
+#   not one for the code and one for the bracket.
+# A space between code or a link and a half-width character, and a space
+# inside code, get none, as pass-japanese-spacing-title.md shows.
+for case in '[設定は 「ファイル」 に書く](README.md)を読む|'"$brackets_message|$brackets_message" \
+  '`setup.sh` （必須）を流す|'"$brackets_message"; do
+  IFS='|' read -r title messages <<<"$case"
+  printf -- '---\ntitle: "%s"\n---\n\nAPIの設定を読みます。\n' "$title" >"$tmp/title-spacing/title.md"
+  run_in "$tmp/title-spacing" japanese title.md
+  IFS='|' read -ra messages <<<"$messages"
+  findings "the title $title" "${messages[@]/#/- Line 2, ja-no-space-around-brackets (error): }"
+done
 
 # The title of the front matter gets the finding at its line, quoted or not.
 mkdir -p "$tmp/title"

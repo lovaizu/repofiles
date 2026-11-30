@@ -8,6 +8,8 @@
 //
 // check.mjs loads the rule with the modules of textlint: the default
 // export takes the function require of those modules, and returns the rule.
+// The rule reads the title as Markdown with @textlint/markdown-to-ast of
+// those modules, as front-matter-title.mjs gives the title as plain text.
 
 // The brackets and the spaces that ja-no-space-around-parentheses of the
 // preset reads in a paragraph.
@@ -39,7 +41,20 @@ function spacesAroundBrackets(text) {
   return found;
 }
 
-export default () => (context) => {
+// Whether text $text has a space at index $i with a full-width character
+// at index $other, the index on the other side of the space.
+function isSpaceNextToFullWidth(text, i, other) {
+  return spaces.includes(text[i]) && text[other] !== undefined && fullWidth.test(text[other]);
+}
+
+// The messages of the preset for a space around a bracket, and for a space
+// before and after code and a link.
+const bracketMessage = "かっこの外側、内側ともにスペースを入れません。";
+const codeMessages = { before: "インラインコードの前にスペースを入れません。", after: "インラインコードの後にスペースを入れません。" };
+const linkMessages = { before: "リンクの前にスペースを入れません。", after: "リンクの後にスペースを入れません。" };
+
+export default (require) => (context) => {
+  const { parse } = require("@textlint/markdown-to-ast");
   const { Syntax, RuleError, report, locator, getSource } = context;
   // The text of $node, inside emphasis and strong too, as a writer reads
   // them as text of the same place, so a space just outside emphasis or
@@ -47,9 +62,10 @@ export default () => (context) => {
   // as a link, ends the text with "\0": a link in a heading or a cell is a
   // node of its own, which the rule reads by itself, so each space gets
   // one finding. $places holds, for each character of $text, the Str node
-  // it comes from and its index in the source of that node, or null for
-  // "\0".
-  function textOf(node) {
+  // it comes from and its index in the source of that node, or null where
+  // "\0" stands for a node. $source gives the source of a node, as
+  // getSource does for a node of the file.
+  function textOf(node, source = getSource) {
     let text = "";
     const places = [];
     (function gather(parent) {
@@ -59,9 +75,9 @@ export default () => (context) => {
         } else if (child.type === Syntax.Str) {
           // The source, not the value, so that each index is one that the
           // padding of a finding on the node points at.
-          const source = getSource(child);
-          for (let i = 0; i < source.length; i++) places.push([child, i]);
-          text += source;
+          const raw = source(child);
+          for (let i = 0; i < raw.length; i++) places.push([child, i]);
+          text += raw;
         } else {
           places.push(null);
           text += "\0";
@@ -76,14 +92,52 @@ export default () => (context) => {
     const { text, places } = textOf(node);
     for (const i of spacesAroundBrackets(text)) {
       const [str, index] = places[i];
-      report(str, new RuleError("かっこの外側、内側ともにスペースを入れません。", { padding: locator.range([index, index + 1]) }));
+      report(str, new RuleError(bracketMessage, { padding: locator.range([index, index + 1]) }));
     }
   }
-  // TODO: Find a space next to a full-width character around a bracket,
-  // code and a link in the title of the front matter, which
-  // front-matter-title.mjs gives as a heading, such as `setup.sh` を流す.
+  // Reports each space next to a full-width character around a bracket,
+  // code and a link in title $title, the Str of the heading that
+  // front-matter-title.mjs gives, such as `setup.sh` を流す, once. A
+  // bracket of the syntax of a link, such as [ of [README](README.md), is
+  // part of the link, as in a paragraph.
+  function checkTitle(title) {
+    const value = title.value;
+    const source = (node) => value.slice(node.range[0], node.range[1]);
+    const edgeMessages = { [Syntax.Code]: codeMessages, [Syntax.Link]: linkMessages };
+    // The message of each space by its index in $value. The walk reads a
+    // paragraph or a link before the code and the links in it, so a space
+    // between a bracket and code or a link keeps the message of the bracket.
+    const found = new Map();
+    (function walk(node) {
+      if (node.type === Syntax.Paragraph || node.type === Syntax.Link) {
+        const { text, places } = textOf(node, source);
+        for (const i of spacesAroundBrackets(text)) {
+          const [str, index] = places[i];
+          found.set(str.range[0] + index, bracketMessage);
+        }
+      }
+      const messages = edgeMessages[node.type];
+      if (messages) {
+        const [start, end] = node.range;
+        if (isSpaceNextToFullWidth(value, start - 1, start - 2) && !found.has(start - 1)) found.set(start - 1, messages.before);
+        if (isSpaceNextToFullWidth(value, end, end + 1) && !found.has(end)) found.set(end, messages.after);
+      }
+      for (const child of node.children ?? []) walk(child);
+    })(parse(value));
+    for (const [index, message] of found) report(title, new RuleError(message, { padding: locator.range([index, index + 1]) }));
+  }
+  // The front matter of the file, which holds the title that
+  // front-matter-title.mjs gives as a heading, or undefined.
+  let frontMatter;
   return {
-    [Syntax.Header]: check,
+    [Syntax.Document](node) {
+      frontMatter = node.children[0]?.type === "Yaml" ? node.children[0] : undefined;
+    },
+    [Syntax.Header](node) {
+      // The heading of the title is the only one inside the front matter.
+      if (frontMatter && node.range[0] < frontMatter.range[1]) checkTitle(node.children[0]);
+      else check(node);
+    },
     [Syntax.Link]: check,
     [Syntax.LinkReference]: check,
     [Syntax.TableCell]: check,

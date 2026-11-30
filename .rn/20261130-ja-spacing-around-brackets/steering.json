@@ -36,14 +36,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "003",
-      "task": "Make the rule of repofiles find a space next to a full-width character around a bracket, code and a link in the title of the front matter.",
-      "kind": "code",
-      "refactor": "refactor-code"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
     "The work closes Issue #39, with its State when done as the goal.",
