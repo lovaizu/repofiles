@@ -1,20 +1,22 @@
-// Checks the Japanese of each file given with textlint, with the settings
-// of config.mjs, and writes a report as JSON to <work>/textlint.json:
+// Checks each file given with textlint, with the settings of config.mjs for
+// the language given, english or japanese, and writes a report as JSON to
+// <work>/textlint.json:
 // {files: [{file, findings: [{line, check, level, message}]}]}. It leaves
 // out a file of a format that textlint doesn't read, as it has no prose for
 // textlint. A rule can print to stdout, so the report goes to a file of its
 // own. Any other failure stops Node, and lib/lib.sh shows it.
 //
-// Usage: node check.mjs <node_modules> <work> <files>, with one file or more.
+// Usage: node check.mjs <node_modules> <work> <language> <files>, with
+// english or japanese and one file or more.
 //
 // It lints each file by its text, not by its path, as textlint reads a
 // path as a glob: the name [x].md would match only x.md.
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
-import { settings } from "./config.mjs";
+import { englishSettings, japaneseSettings } from "./config.mjs";
 
-const [modules, work, ...files] = process.argv.slice(2);
+const [modules, work, language, ...files] = process.argv.slice(2);
 const require = createRequire(path.join(path.resolve(modules), "x.js"));
 const { loadConfig } = require("@textlint/config-loader");
 const { builtInPlugins, loadBuiltinPlugins } = require("textlint/lib/src/loader/TextlintrcLoader.js");
@@ -60,12 +62,15 @@ async function load(config, n) {
   return { levels, descriptor, linter: createLinter({ descriptor }) };
 }
 
-// The linter of each settings file, which config.mjs finds for the
-// directory of each file.
+// The settings of file $file, {config, source}, which config.mjs finds for
+// the directory of each file in Japanese. English has one.
+const settingsOf = language === "english" ? englishSettings : (file) => japaneseSettings(modules, path.dirname(path.resolve(file)), process.cwd());
+
+// The linter of each settings file.
 const linters = new Map();
 const report = { files: [] };
 for (const file of files) {
-  const { config, source } = settings(modules, path.dirname(path.resolve(file)), process.cwd());
+  const { config, source } = settingsOf(file);
   if (!linters.has(source)) linters.set(source, await load(config, linters.size));
   const { levels, descriptor, linter } = linters.get(source);
   if (!descriptor.findPluginDescriptorWithExt(path.extname(file))) continue;

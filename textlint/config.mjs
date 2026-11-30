@@ -1,6 +1,9 @@
-// The textlint settings that the checks use: the defaults of
-// .textlintrc.json, with the settings of the repository laid over them.
-// textlint reads only one settings file, so the checks give it this one.
+// The textlint settings that the checks use. The Japanese check uses the
+// defaults of .textlintrc.json, with the settings of the repository laid
+// over them. textlint reads only one settings file, so the checks give it
+// this one. The English check uses english.json alone, as the settings of a
+// repository are for the rules of Japanese: merged into english.json, they
+// would turn those rules on for English.
 //
 // It finds the settings of the repository as textlint itself does, from a
 // directory up, but only up to the root of the repository, as a settings
@@ -92,11 +95,11 @@ const loadPreset = (require, key) => {
   return loaded.default || loaded;
 };
 
-// Returns the settings for the node_modules of textlint, $modules, the
-// directory $start where the search begins, and the root of the repository,
-// $root, where it ends: {config, source}. source is
+// Returns the settings of the Japanese check for the node_modules of
+// textlint, $modules, the directory $start where the search begins, and the
+// root of the repository, $root, where it ends: {config, source}. source is
 // the settings file of the repository, if any.
-export function settings(modules, start, root) {
+export function japaneseSettings(modules, start, root) {
   const require = createRequire(path.join(path.resolve(modules), "x.js"));
   // A preset that the defaults turn on with `true` gets its own settings of
   // each rule, so that the settings of the repository merge into those.
@@ -107,4 +110,11 @@ export function settings(modules, start, root) {
   const found = find(require, path.resolve(start), path.resolve(root));
   const config = found ? merge(defaults, resolvePaths(normalize(require, found.config), path.dirname(found.file))) : defaults;
   return { config, source: found ? found.file : "" };
+}
+
+// Returns the settings of the English check, those of english.json alone,
+// as {config, source}, with source empty, as no file of the repository
+// gives any of them.
+export function englishSettings() {
+  return { config: JSON.parse(fs.readFileSync(new URL("english.json", import.meta.url), "utf8")), source: "" };
 }

@@ -37,6 +37,16 @@
       "next": "refactorer",
       "entry": "04-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Make the checks of English run no-ai-list-formatting and no-ai-emphasis-patterns of ai-writing by textlint, with ai-writing at 1.7.2 for both languages, and the nine rules of ai-tells on headings, openers, endings and hype by Vale, list them in What the checks check of the README, and add test cases that their shapes fail.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }

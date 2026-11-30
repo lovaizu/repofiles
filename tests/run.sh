@@ -92,6 +92,13 @@ run_in "$tmp/above/repo" japanese fail-japanese.md docs/deep/fail-japanese.md
 want "the settings of textlint" 1
 finding textlint fail-japanese.md "no-mix-dearu-desumasu (error)"
 finding textlint docs/deep/fail-japanese.md "no-mix-dearu-desumasu (info)"
+# The settings of textlint of the repository are for the rules of
+# Japanese, so they turn on no rule of Japanese for English.
+mkdir -p "$tmp/english-textlint"
+cp "$here/cases/english/pass-english.md" "$tmp/english-textlint/"
+printf '{"rules": {"preset-ja-technical-writing": {"sentence-length": {"max": 5}}}}\n' >"$tmp/english-textlint/.textlintrc.json"
+run_in "$tmp/english-textlint" english pass-english.md
+[ "$status" -eq 0 ] && [ -z "$out" ] || { echo "Failed: the settings of textlint of the repository should turn on no rule for English, but the check exited $status with:"; echo "$out"; failed=1; }
 
 # A tool that fails stops the commit, with all that it printed and the fix.
 fix="Otherwise, run $(cd "$here/.." && pwd)/install.sh again, and if the check still fails, report it with this message in an issue of https://github.com/lovaizu/repofiles/issues."

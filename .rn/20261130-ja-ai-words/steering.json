@@ -46,14 +46,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "005",
-      "task": "Make the checks of English run no-ai-list-formatting and no-ai-emphasis-patterns of ai-writing by textlint, with ai-writing at 1.7.2 for both languages, and the nine rules of ai-tells on headings, openers, endings and hype by Vale, list them in What the checks check of the README, and add test cases that their shapes fail.",
-      "kind": "code",
-      "refactor": "refactor-code"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
     "The work closes Issue #38, with its State when done as the goal.",
@@ -78,7 +71,8 @@
     "ai-writing goes up from 1.7.0 to 1.7.2 for both languages, as 1.7.0 takes the marker of a nested list after a bold sentence for a separator and gave 6 false findings in ccpm, which 1.7.2 fixes (PR #44 of the preset).",
     "English runs the nine rules of ai-tells on headings, openers, endings and hype that gave no false finding on the English Markdown of the lovaizu repositories: AnnouncementHeadings, MarketingHeadings, WrapUpHeadings, ListIntroductions, StructureAnnouncements, ConclusionMarkers, PromotionalPuffery, UrgencyInflation and AbsoluteAssertions.",
     "ColonUsage, LabelAndExplain, ExplainerHeadings, SemicolonUsage, SequencingMarkers, ContrastiveFormulas and EmDashUsage of ai-tells don't run, as each gave false findings on human text or disagrees with the Google style.",
-    "A colon before a block and a bold label such as **Note:** get no check in English, as both are usual English and the Google style asks for Note:."
+    "A colon before a block and a bold label such as **Note:** get no check in English, as both are usual English and the Google style asks for Note:.",
+    "No test case is added for a list item with a bold label and a dash, nor for a repository's textlint settings that turn ai-writing off, as the evaluator found them untested: the rule matches the dash as it matches the colon, which a case shows, and the test that the English run reads no .textlintrc of the repository already shows the one way those settings reach it."
   ],
   "rn": "0.14.0"
 }

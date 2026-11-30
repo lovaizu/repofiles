@@ -1,8 +1,9 @@
 #!/bin/bash
 # Checks each file given with the check that the first argument names:
-# english, by Vale with the Google developer documentation style and the
-# rules of words of ai-tells, japanese, by textlint, or links, by lychee,
-# which finds a link that leads nowhere.
+# english, by Vale with the Google developer documentation style and rules
+# of ai-tells, and by textlint with two rules of the shapes of Markdown,
+# japanese, by textlint, or links, by lychee, which finds a link that leads
+# nowhere.
 # The repository chooses the files of each check, with the glob of each job
 # in its lefthook-repo.yml.
 # A finding at the level warning or error fails, and a finding at a lower
