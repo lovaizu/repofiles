@@ -43,13 +43,6 @@
   },
   "tasks": [
     {
-      "id": "004",
-      "task": "Let a repository name glob=language pairs in args of the job claude-code in its lefthook-repo.yml, so that the hook checks a --body-file text whose path matches with that language; say it in README.md and claude-code.yml, and test it in tests/claude.sh.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "entry": "01-content"
-    },
-    {
       "id": "005",
       "task": "Fix the gaps of README.md that a newcomer meets: the clone command and the newest tag in the steps, a License section, where to ask for help, and Settings of a repository after What the checks check.",
       "kind": "readme",

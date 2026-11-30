@@ -1,0 +1,76 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "# The Claude Code hook, which lefthook runs as the job claude-code before",
+        "# each `gh issue` and `gh pr` command, with the input of Claude Code on",
+        "# on stdin. A repository names the language of a --body-file text by its",
+        "# path in args of a job of the same name in its lefthook-repo.yml, as",
+        "# glob=language pairs, such as args: docs/ja/**=japanese."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "# checks never pass what they didn't check. Its arguments are the",
+        "# glob=language pairs of args of the job claude-code in lefthook-repo.yml.",
+        "# A repository names the language of a --body-file text by its path, such as",
+        "# docs/ja/**=japanese, where the main language of the text would give the",
+        "# other check. A pair that the hook can't read would leave a text with the",
+        "# check that the repository didn't mean, so the hook checks no text."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "A glob matches the path of the file from the root of the repository, and `*` in it matches any characters, `/` too. The first pair whose glob matches names the language, `english` or `japanese`. In YAML, quote a value that starts with `*`, such as `args: \"*.ja.md=japanese\"`. While `args` holds anything other than such pairs, the hook stops each command that posts a text, and names what it can't read.",
+        "# A glob reads the path from the root of the repository, with * that",
+        "# matches / too, and no glob matches a file outside the repository.",
+        "# The language that the first glob that matches the path of each text",
+        "# names, or \"\" for a text whose language comes from the text."
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "# repository matches a glob gets the check of the first pair that matches,",
+        "checked \"gh issue comment 1 -F docs/ja/notes.md\" japanese",
+        "checked \"gh issue comment 1 --body-file docs/notes.md\" english",
+        "# The path of the file is from the directory that Claude Code runs the",
+        "# A text whose path matches no glob gets the check of its main language.",
+        "checked \"gh issue comment 1 -F $dir/outside.md\" english",
+        "refused \"docs/ja/**=japanese english\" english",
+        "refused \"=japanese\" =japanese",
+        "refused \"docs/fr/**=french\" \"docs/fr/**=french\""
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "  jq -n --arg cwd \"$PWD\" --arg command \"$1\" '{cwd: $cwd, tool_name: \"Bash\", tool_input: {command: $command}}' | sh -c \"$hook\" 2>&1",
+        "printf 'claude-code:\\n  jobs:\\n    - name: claude-code\\n      args: docs/ja/**=japanese docs/**=english\\n' >lefthook-repo.yml"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "grep -qE \"prose.sh japanese [^ ]+/0\\.md$\" \"$dir/bash.log\" && grep -qE \"prose.sh english [^ ]+/1\\.md$\" \"$dir/bash.log\" ||",
+        "  ! grep -q \"prose.sh \" \"$dir/bash.log\" || { echo \"Failed: the hook should check no text with the args $1, but bash ran:\"; cat \"$dir/bash.log\"; failed=1; }"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "      jq -n --arg pair \"$pair\" '{hookSpecificOutput: {hookEventName: \"PreToolUse\", permissionDecision: \"deny\", permissionDecisionReason: \"The command didn'\"'\"'t run: the hook can'\"'\"'t read args of the job claude-code in lefthook-repo.yml, as \\($pair) isn'\"'\"'t a glob=language pair. Write each pair as the glob of the paths of the --body-file texts from the root of the repository, =, and english or japanese, such as docs/ja/**=japanese.\"}}'"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N7",
+      "good_when": "A maintainer who moves, removes, or runs alone the cases of the glob=language pairs gets the same result, as the cases no longer pass or fail by notes.md, the file of an earlier case 70 lines before them."
+    }
+  ]
+}

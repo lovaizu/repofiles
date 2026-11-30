@@ -161,6 +161,54 @@ EOF
 )\"" english
 checked "gh issue create --title 'READMEの手順を直したい' --body 'READMEの手順でsetup.shを実行し、lefthook-repo.ymlに設定を書きます。'" japanese
 
+# A repository names glob=language pairs in args of the job claude-code in
+# its lefthook-repo.yml. A --body-file text whose path from the root of the
+# repository matches a glob gets the check of the first pair that matches,
+# though its main language is the other one. The English text of
+# docs/ja/notes.md matches both pairs.
+mkdir -p docs/ja
+printf 'Use a tool, such as Vale.\n' >docs/ja/notes.md
+printf '結果を画面で確認できます。\n' >docs/notes.md
+printf 'Use a tool, such as Vale.\n' >notes.md
+printf 'claude-code:\n  jobs:\n    - name: claude-code\n      args: docs/ja/**=japanese docs/**=english\n' >lefthook-repo.yml
+checked "gh issue comment 1 -F docs/ja/notes.md" japanese
+checked "gh issue comment 1 --body-file docs/notes.md" english
+# A text that no glob names gets the check of its main language beside a
+# text that a glob names: the body, the first text, gets japanese, and the
+# English title gets english, which finds e.g.
+: >"$dir/bash.log"
+PATH="$dir/bin:$PATH" expect "gh pr create --body-file docs/ja/notes.md --title 'Use e.g. this'" "Vale on the title of gh pr create:"
+grep -qE "prose.sh japanese [^ ]+/0\.md$" "$dir/bash.log" && grep -qE "prose.sh english [^ ]+/1\.md$" "$dir/bash.log" ||
+  { echo "Failed: the hook should check the body with japanese and the title with english, but bash ran:"; cat "$dir/bash.log"; failed=1; }
+# The path of the file is from the directory that Claude Code runs the
+# command in, and the glob from the root of the repository.
+cd docs || exit 1
+checked "gh issue comment 1 -F ja/notes.md" japanese
+cd .. || exit 1
+# A text whose path matches no glob gets the check of its main language.
+checked "gh issue comment 1 -F notes.md" english
+# Each glob reads the paths within the repository alone, with * that
+# matches / too, and a text of --body or --title has no path.
+printf 'Use a tool, such as Vale.\n' >"$dir/outside.md"
+printf 'claude-code:\n  jobs:\n    - name: claude-code\n      args: "*=japanese"\n' >lefthook-repo.yml
+checked "gh issue comment 1 -F docs/ja/notes.md" japanese
+checked "gh issue comment 1 -F $dir/outside.md" english
+checked "gh pr create --title 'Add a check' --body 'Use a tool, such as Vale.'" english
+# Runs the hook with the args $1 of the job claude-code, and fails the test
+# unless the hook checks no text and denies the command, naming the pair $2
+# that it can't read.
+refused() {
+  printf 'claude-code:\n  jobs:\n    - name: claude-code\n      args: %s\n' "$1" >lefthook-repo.yml
+  : >"$dir/bash.log"
+  PATH="$dir/bin:$PATH" expect "gh issue comment 1 -F notes.md" "The command didn't run: the hook can't read args of the job claude-code in lefthook-repo.yml, as $2 isn't a glob=language pair. Write each pair as the glob of the paths of the --body-file texts from the root of the repository, =, and english or japanese, such as docs/ja/**=japanese."
+  ! grep -q "prose.sh " "$dir/bash.log" || { echo "Failed: the hook should check no text with the args $1, but bash ran:"; cat "$dir/bash.log"; failed=1; }
+}
+# The form of args before glob=language pairs named a check alone.
+refused "docs/ja/**=japanese english" english
+refused "=japanese" =japanese
+refused "docs/fr/**=french" "docs/fr/**=french"
+rm lefthook-repo.yml
+
 # Where Node can't give the language of each text, the hook checks no text
 # and denies the command with what Node printed: when it fails, when it
 # prints a line too many, and when it prints a word other than english or

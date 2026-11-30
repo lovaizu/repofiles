@@ -39,6 +39,16 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Let a repository name glob=language pairs in args of the job claude-code in its lefthook-repo.yml, so that the hook checks a --body-file text whose path matches with that language; say it in README.md and claude-code.yml, and test it in tests/claude.sh.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
     }
   ]
 }

@@ -31,7 +31,16 @@ pre-commit:
       skip: true
 ```
 
-These settings apply to the checks of the files of the repository, not to the Claude Code hook. The hook picks the check of each text by its language, as [What the checks check](#what-the-checks-check) says. A repository names no checks for the hook.
+These settings apply to the checks of the files of the repository, not to the Claude Code hook. The hook picks the check of each text by its language, as [What the checks check](#what-the-checks-check) says. Where it picks the wrong check for a file that a command posts with `--body-file` or `-F`, name the language of the file by its path in `args` of the job `claude-code`, as glob=language pairs:
+
+```yaml
+claude-code:
+  jobs:
+    - name: claude-code
+      args: docs/ja/**=japanese docs/**=english
+```
+
+A glob matches the path of the file from the root of the repository, and `*` in it matches any characters, `/` too. The first pair whose glob matches names the language, `english` or `japanese`. In YAML, quote a value that starts with `*`, such as `args: "*.ja.md=japanese"`. While `args` holds anything other than such pairs, the hook stops each command that posts a text, and names what it can't read.
 
 A `.vale.ini` or `.textlintrc` in the repository changes the rules of the check of its directory and below. The docs of [Vale](https://vale.sh/docs/vale-ini) and [textlint](https://textlint.org/docs/configuring) say how to write each file. A `lychee.toml` at the root of the repository changes what the `links` check checks, as the [lychee docs](https://lychee.cli.rs/guides/config/) say, such as `exclude` to leave out a link that only a reader with access can follow. The checks lay the settings of the file over their own, so write only what you change.
 
@@ -56,7 +65,7 @@ Each day, the workflow Daily checks all the links of the files of `links`, as th
 
 The Claude Code hook gives the title, body and comment of each `gh issue` and `gh pr` command to the checks of the languages before the command runs, with the title as a heading, as GitHub shows it, and stops the command on a finding that stops the text.
 
-The hook checks each text with `english` or `japanese`, by the main language of the text outside code blocks and inline code. It weighs the count of Japanese characters against the count of English words. So an English text gets `english`, and a Japanese text gets `japanese`, whichever repository the command posts it to. An English text with Japanese only in code or in a few quoted words gets `english`, and a Japanese text with English terms, such as README or `setup.sh`, gets `japanese`.
+The hook checks each text with `english` or `japanese`, by the main language of the text outside code blocks and inline code. It weighs the count of Japanese characters against the count of English words. So an English text gets `english`, and a Japanese text gets `japanese`, whichever repository the command posts it to, unless the repository names the language of its file, as [Settings of a repository](#settings-of-a-repository) says. An English text with Japanese only in code or in a few quoted words gets `english`, and a Japanese text with English terms, such as README or `setup.sh`, gets `japanese`.
 
 The hook passes at once a command that holds no `gh issue` or `gh pr`, as such a command posts no text. When the checks can't run, it stops the command with their error output.
 
