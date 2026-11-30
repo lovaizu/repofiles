@@ -47,7 +47,15 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "006",
+      "task": "Make the checks of English give each finding of no-ai-list-formatting and no-ai-emphasis-patterns with an English message, mapped by repofiles from the shape of its Japanese message, the Japanese message kept where none matches, with a test of each English message.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "entry": "01-content"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
     "The work closes Issue #38, with its State when done as the goal.",
@@ -73,7 +81,8 @@
     "English runs the nine rules of ai-tells on headings, openers, endings and hype that gave no false finding on the English Markdown of the lovaizu repositories: AnnouncementHeadings, MarketingHeadings, WrapUpHeadings, ListIntroductions, StructureAnnouncements, ConclusionMarkers, PromotionalPuffery, UrgencyInflation and AbsoluteAssertions.",
     "ColonUsage, LabelAndExplain, ExplainerHeadings, SemicolonUsage, SequencingMarkers, ContrastiveFormulas and EmDashUsage of ai-tells don't run, as each gave false findings on human text or disagrees with the Google style.",
     "A colon before a block and a bold label such as **Note:** get no check in English, as both are usual English and the Google style asks for Note:.",
-    "No test case is added for a list item with a bold label and a dash, nor for a repository's textlint settings that turn ai-writing off, as the evaluator found them untested: the rule matches the dash as it matches the colon, which a case shows, and the test that the English run reads no .textlintrc of the repository already shows the one way those settings reach it."
+    "No test case is added for a list item with a bold label and a dash, nor for a repository's textlint settings that turn ai-writing off, as the evaluator found them untested: the rule matches the dash as it matches the colon, which a case shows, and the test that the English run reads no .textlintrc of the repository already shows the one way those settings reach it.",
+    "On English, the checks give each finding of no-ai-list-formatting and no-ai-emphasis-patterns in English, as the user chose: repofiles maps each of the fixed shapes of their Japanese messages to an English message, keeps the Japanese message where none matches, and its tests pin each English message, so that a new version of the preset that changes a message fails a test. The preset has no way to give its messages in another language."
   ],
   "rn": "0.14.0"
 }
