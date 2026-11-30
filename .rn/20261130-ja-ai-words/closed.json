@@ -9,6 +9,15 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Reword 効きます to 適用されます in the Japanese text of the hook test in tests/claude.sh, as its copy in tests/cases/japanese/fail-japanese.md reads, so that the test gets only the finding of no-mix-dearu-desumasu.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

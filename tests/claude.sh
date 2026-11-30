@@ -76,7 +76,7 @@ done
 
 expect "gh pr create --title 'Add it' --body 'Use a tool, e.g. Vale.'" "Vale on the body of gh pr create:"
 expect "gh issue create --title 'Add it' --body \"\$(cat <<'EOF'
-この設定はすべてのファイルに効きます。この設定はルートに置くものである。
+この設定はすべてのファイルに適用されます。この設定はルートに置くものである。
 EOF
 )\"" "no-mix-dearu-desumasu (error)"
 expect "gh pr edit 1 --title 'Use e.g. this'" "Vale on the title of gh pr edit:"
