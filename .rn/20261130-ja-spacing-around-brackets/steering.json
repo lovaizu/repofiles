@@ -38,12 +38,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Run textlint-rule-preset-ja-spacing 3.1.0 in the checks of Japanese, with its copy of ja-space-between-half-and-full-width off, list it in What the checks check of the README, and put the rule of repofiles for the places the preset doesn't read in place, with its test case, each part that a later task makes marked TODO.",
-      "kind": "code",
-      "refactor": "refactor-code"
-    },
-    {
       "id": "002",
       "task": "Make the rule of repofiles find a space next to a full-width character around a bracket in a heading, the text of a link and a cell of a table.",
       "kind": "code",

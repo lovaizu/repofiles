@@ -57,6 +57,15 @@ finding() {
   awk -v heading="$1 on $2:" '$0 == heading { on = 1; next } on && /^$/ { exit } on' <<<"$out" | grep -qF -- "$3" ||
     { echo "Failed: $2 should get $3 of $1, but the check printed:"; echo "$out"; failed=1; }
 }
+# Fails run $1 unless the findings of the last run, the lines that start
+# with "- Line", are the lines after $1, in their order.
+findings() {
+  local name="$1" got wanted
+  shift
+  got="$(grep -E '^- Line ' <<<"$out")"
+  wanted="$(printf '%s\n' "$@")"
+  [ "$got" = "$wanted" ] || { echo "Failed: $name should get the findings:"; echo "$wanted"; echo "but the check printed:"; echo "$out"; failed=1; }
+}
 
 # The report says what the checks are for, before the findings and after.
 run_in "$here/cases/english" english fail-english.md
@@ -152,12 +161,38 @@ for line in 4 7; do
   finding textlint fail-japanese-comma-breaks.md "Line $line, ja-no-unneeded-comma (error)"
 done
 
-# Each part of the case of ja-space-between-half-and-full-width gets a
-# finding of its own: the heading, the link and the table.
+# Each space of the case of ja-space-between-half-and-full-width gets a
+# finding of its own, in the heading, the link, the table and the
+# paragraph, and no other, as the copy of the rule in
+# textlint-rule-preset-ja-spacing is off.
+half_full_message="原則として、全角文字と半角文字の間にスペースを入れません。"
 run_in "$here/cases/japanese" japanese fail-japanese-spacing.md
-for line in 3 5 9; do
-  finding textlint fail-japanese-spacing.md "Line $line, ja-space-between-half-and-full-width (error)"
-done
+findings "fail-japanese-spacing.md" \
+  "- Line 3, ja-space-between-half-and-full-width (error): $half_full_message" \
+  "- Line 5, ja-space-between-half-and-full-width (error): $half_full_message" \
+  "- Line 5, ja-space-between-half-and-full-width (error): $half_full_message" \
+  "- Line 9, ja-space-between-half-and-full-width (error): $half_full_message" \
+  "- Line 9, ja-space-between-half-and-full-width (error): $half_full_message" \
+  "- Line 11, ja-space-between-half-and-full-width (error): $half_full_message" \
+  "- Line 11, ja-space-between-half-and-full-width (error): $half_full_message"
+
+# Each of the 5 spaces of the example of Issue #39, around the brackets,
+# after the code and around the link of a paragraph, gets one finding of
+# textlint-rule-preset-ja-spacing, and ja-no-space-around-brackets gives
+# none, as it reads only the places that the preset doesn't read.
+run_in "$here/cases/japanese" japanese fail-japanese-spacing-around.md
+findings "fail-japanese-spacing-around.md" \
+  "- Line 3, ja-spacing/ja-no-space-around-parentheses (error): かっこの外側、内側ともにスペースを入れません。" \
+  "- Line 3, ja-spacing/ja-no-space-around-parentheses (error): かっこの外側、内側ともにスペースを入れません。" \
+  "- Line 5, ja-spacing/ja-space-around-code (error): インラインコードの後にスペースを入れません。" \
+  "- Line 7, ja-spacing/ja-space-around-link (error): リンクの前にスペースを入れません。" \
+  "- Line 7, ja-spacing/ja-space-around-link (error): リンクの後にスペースを入れません。"
+# TODO: A space next to a full-width character around a bracket in a
+# heading, the text of a link and a cell of a table gets one finding of
+# ja-no-space-around-brackets each, by a case of its own.
+# TODO: A space next to a full-width character around a bracket, code and
+# a link in the title of the front matter, quoted or not, gets one finding
+# of ja-no-space-around-brackets each, at the line of the title.
 
 # The title of the front matter gets the finding at its line, quoted or not.
 mkdir -p "$tmp/title"

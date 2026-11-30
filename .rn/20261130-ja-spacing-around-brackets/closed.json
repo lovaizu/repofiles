@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Run textlint-rule-preset-ja-spacing 3.1.0 in the checks of Japanese, with its copy of ja-space-between-half-and-full-width off, list it in What the checks check of the README, and put the rule of repofiles for the places the preset doesn't read in place, with its test case, each part that a later task makes marked TODO.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    }
+  ]
+}
