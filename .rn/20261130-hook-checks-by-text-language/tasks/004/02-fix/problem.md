@@ -1,0 +1,1 @@
+The new cases of args in tests/claude.sh post -F notes.md, a file that a case about 70 lines before them makes, at tests/claude.sh:92. A move or a removal of that case, or a run of the new cases alone, changes what they test. Make the new cases make each file that they post.

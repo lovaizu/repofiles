@@ -1,0 +1,58 @@
+{
+  "ost": {
+    "outcome": "A writer in any lovaizu repository posts an Issue or a pull request to any repository, and the Claude Code hook checks the text with the checks of its own language, so that only real findings stop it (Issue #40).",
+    "opportunities": [
+      {
+        "opportunity": "An English text that goes from a Japanese repository to an English repository gets the English checks, not the Japanese checks, and a Japanese text that goes the other way gets the Japanese checks.",
+        "solutions": [
+          {
+            "solution": "The hook picks english or japanese for each text by its main language: outside code, the count of Japanese characters against the count of English words. A repository no longer names the checks of the hook in args.",
+            "target": true,
+            "assumptions": [
+              "From mamezou-tech/nudge, gh issue create -R lovaizu/repofiles with an English body gets no finding of a Japanese rule.",
+              "A Japanese text that goes to an English repository gets the Japanese checks, not the English checks.",
+              "An English text with Japanese only in code or in a few quoted words, such as Issue #39, gets the English checks.",
+              "A Japanese text with English terms, such as README or setup.sh, gets the Japanese checks."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      },
+      {
+        "opportunity": "A user whose text the hook judges as the wrong language can set the language for it, such as by a file path.",
+        "solutions": [
+          {
+            "solution": "A repository names, in args of the job claude-code in its lefthook-repo.yml, glob=language pairs, such as docs/ja/**=japanese; the hook checks a --body-file text whose path matches a glob with that language, apart from its main language.",
+            "assumptions": [
+              "A --body-file text whose path the repository names gets the check of the language it names, though its main language is the other one."
+            ]
+          }
+        ]
+      },
+      {
+        "opportunity": "A newcomer sets up a repository by the README with no step missing or out of date.",
+        "solutions": [
+          {
+            "solution": "The README gives the clone command and the newest tag in its steps, says its license and where to ask for help, and puts Settings of a repository after What the checks check, which it points to.",
+            "assumptions": [
+              "A newcomer who follows the README from a fresh clone sets up a repository at the newest tag."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
+    "The work closes Issue #40, with its State when done as the goal.",
+    "The hook picks the check by the language of the text itself, as LanguageTool and franc pick a language from the text, not by the settings of the target repository or a table of targets.",
+    "The hook no longer reads args of the job claude-code: it picks english or japanese for each text, apart from the args and skip of the jobs.",
+    "A mixed text gets the check of its main language: outside code blocks and inline code, the count of Japanese characters against the count of English words.",
+    "The user wants a setting that names the language of a text by its file path, as a remedy for a wrong pick, in this work.",
+    "The user wants the gaps of the README that a reader meets fixed in this work: the clone command, the stale tag v0.2.0, the License section, where to ask for help, and the order of Settings of a repository and What the checks check.",
+    "The README also gives, as a newcomer meets them: what the files leave alone (they check English and Japanese alone, never rewrite a text, check no code, and the hook reads gh issue and gh pr alone), that the tools run on Linux and macOS alone, that the hook needs Claude Code and gh, how to see that the checks work after setup, and Release a version last, as only maintainers of this repository need it. A How it works section and a walkthrough stay out, as What the checks check already says how each check works.",
+    "The work records of rn under .rn/ stay in the pull request, as rn keeps each record of the work on its branch."
+  ],
+  "rn": "0.13.0"
+}

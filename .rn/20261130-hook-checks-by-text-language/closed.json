@@ -1,0 +1,73 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Write in README.md how the Claude Code hook picks the check of each text by its main language outside code, and drop the args of the job claude-code from Settings of a repository.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make claude.sh pick english or japanese for each text by its main language outside code, the count of Japanese characters against the count of English words, and stop reading args; then drop the TODO: marks of README.md that it makes true, and the args of the comment of claude-code.yml.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Make claude.sh read the languages from the stdout of textlint/language.mjs alone, and show its stderr only when it fails, so that a warning of Node never puts a text out of step with its language and lets it pass unchecked.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Add cases to tests/claude.sh: an English text, a Japanese text, an English text with Japanese in code or a few quoted words, and a Japanese text with English terms, each checked by the check of its language alone; the denials when the hook cannot find the language of the texts, as when Node fails with its stderr shown, or prints a line too many or a word other than english or japanese; and that a warning of Node on stderr never shows when the language is found.",
+      "kind": "test-implementation",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Let a repository name glob=language pairs in args of the job claude-code in its lefthook-repo.yml, so that the hook checks a --body-file text whose path matches with that language; say it in README.md and claude-code.yml, and test it in tests/claude.sh.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Fix the gaps of README.md that a newcomer meets: the clone command and the newest tag in the steps, a License section, where to ask for help, Settings of a repository after What the checks check, what the files leave alone, that the tools run on Linux and macOS alone, that the hook needs Claude Code and gh, how to see that the checks work after setup, and Release a version last.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "05-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Make the step of README.md on status 1 of setup.sh match setup.sh: it exits 1 when the repository already holds its own copy of a file that it puts, and also when the path isn't the root of a Git repository, or the clone hasn't checked out a tag, and it names the cause and its fix in each case.",
+      "kind": "readme",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}

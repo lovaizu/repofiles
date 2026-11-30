@@ -1,0 +1,61 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// Decides the main language of a Markdown text, by which claude.sh picks",
+        "// where the text holds more Japanese characters than English words, and",
+        "# go into a commit, to prose.sh with the check of the language of each",
+        "# text, english or japanese, and denies the command when a check fails. A"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "// Usage: node language.mjs <node_modules> <files>, with one file or more.",
+        "// It writes a line for each file given, in their order: english or",
+        "// japanese. A file that it can't read stops Node with its error."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "The hook checks each text with `english` or `japanese`, by the main language of the text outside code blocks and inline code. It weighs the count of Japanese characters against the count of English words. So an English text gets `english`, and a Japanese text gets `japanese`, whichever repository the command posts it to. An English text with Japanese only in code or in a few quoted words gets `english`, and a Japanese text with English terms, such as README or `setup.sh`, gets `japanese`.",
+        "These settings apply to the checks of the files of the repository, not to the Claude Code hook. The hook picks the check of each text by its language, as [What the checks check](#what-the-checks-check) says. A repository names no checks for the hook.",
+        "  process.stdout.write(count(japanese) > count(english) ? \"japanese\\n\" : \"english\\n\");"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "hook=\"$(jq -r '.hooks.PreToolUse[0].hooks[0].command' .claude/settings.json)\""
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "expect \"gh issue create --title '結果を画面で確認したい' --body '結果を画面で確認できます。'\"",
+        "expect \"gh issue comment 1 --body-file missing.md\" \"missing.md isn't there before the command runs\""
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "[ \"$failed\" -eq 0 ] && echo \"The cases of the hook passed.\""
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "    reason+=\"The hook couldn't find the language of the texts, so it didn't check them. Node printed this. Fix: run $here/install.sh again, and if the hook still fails, report it with this message in an issue of $issues.\"$'\\n'\"$out\"$'\\n\\n'"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N4",
+      "good_when": "A maintainer who breaks the new refusal, where the hook can't find the language of the texts and denies the command with the message that tells the user to run install.sh again, sees a test named for that case fail, as each other refusal of the hook already has one."
+    }
+  ]
+}

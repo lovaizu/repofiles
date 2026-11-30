@@ -1,0 +1,23 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N9",
+      "lines": [
+        "1. If `setup.sh` exits with status 1, it puts no file at all, and prints the cause and its fix. It exits with status 1 in these cases:",
+        "   - The repository already holds its own copy of one of these files, such as its own `lefthook.yml`. `setup.sh` never overwrites a file that it didn't put, so it names each such file. Move the settings out of each such file, the lefthook settings to `lefthook-repo.yml`. Then delete the file, and run `setup.sh` again.",
+        "   - The path isn't the root of a Git repository. Give the path of the directory that holds its `.git`.",
+        "   - The clone of this repository hasn't checked out a tag, so `setup.sh` doesn't know which version to put. Check out a tag, such as by the `git -C repofiles checkout` command of the first step, and run `setup.sh` again."
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "1. Clone this repository, check out its newest tag, and run `setup.sh` with the path of the repository:",
+        "1. If `setup.sh` exits with status 1, it puts no file at all, and prints the cause and its fix. It exits with status 1 in these cases:",
+        "1. Commit the files."
+      ]
+    }
+  ],
+  "more": []
+}

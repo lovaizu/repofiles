@@ -1,6 +1,6 @@
-# Where install.sh puts what the checks run, for install.sh and lib.sh, and
-# where to report a failure that they don't know the cause of. $root is the
-# root of this repository.
+# Where install.sh puts what the checks run, for install.sh, lib.sh and
+# claude.sh, and where to report a failure that they don't know the cause
+# of. $root is the root of this repository.
 issues=https://github.com/lovaizu/repofiles/issues
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/lovaizu-repofiles"
 # textlint and its rules, and a new directory for each change of the

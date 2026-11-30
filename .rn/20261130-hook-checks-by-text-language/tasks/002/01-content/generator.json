@@ -1,0 +1,10 @@
+{
+  "result": "made",
+  "files": [
+    "claude.sh",
+    "textlint/language.mjs",
+    "tests/claude.sh",
+    "claude-code.yml",
+    "README.md"
+  ]
+}
