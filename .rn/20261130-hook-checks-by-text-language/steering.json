@@ -51,7 +51,8 @@
     "A mixed text gets the check of its main language: outside code blocks and inline code, the count of Japanese characters against the count of English words.",
     "The user wants a setting that names the language of a text by its file path, as a remedy for a wrong pick, in this work.",
     "The user wants the gaps of the README that a reader meets fixed in this work: the clone command, the stale tag v0.2.0, the License section, where to ask for help, and the order of Settings of a repository and What the checks check.",
-    "The README also gives, as a newcomer meets them: what the files leave alone (they check English and Japanese alone, never rewrite a text, check no code, and the hook reads gh issue and gh pr alone), that the tools run on Linux and macOS alone, that the hook needs Claude Code and gh, how to see that the checks work after setup, and Release a version last, as only maintainers of this repository need it. A How it works section and a walkthrough stay out, as What the checks check already says how each check works."
+    "The README also gives, as a newcomer meets them: what the files leave alone (they check English and Japanese alone, never rewrite a text, check no code, and the hook reads gh issue and gh pr alone), that the tools run on Linux and macOS alone, that the hook needs Claude Code and gh, how to see that the checks work after setup, and Release a version last, as only maintainers of this repository need it. A How it works section and a walkthrough stay out, as What the checks check already says how each check works.",
+    "The work records of rn under .rn/ stay in the pull request, as rn keeps each record of the work on its branch."
   ],
   "rn": "0.13.0"
 }

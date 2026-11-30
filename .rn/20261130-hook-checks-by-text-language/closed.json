@@ -59,6 +59,15 @@
       "next": "refactorer",
       "entry": "05-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Make the step of README.md on status 1 of setup.sh match setup.sh: it exits 1 when the repository already holds its own copy of a file that it puts, and also when the path isn't the root of a Git repository, or the clone hasn't checked out a tag, and it names the cause and its fix in each case.",
+      "kind": "readme",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

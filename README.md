@@ -37,7 +37,11 @@ Lovaizu repofiles is for you when you keep a lovaizu repository and want its pro
 
    `setup.sh` puts `lefthook.yml`, `.github/workflows/lint.yml`, `.github/workflows/daily.yml`, `.claude/settings.json`, and `.claude/hooks/check-texts.sh`, each with that version. It names each file and the version as it puts the file.
 
-1. If `setup.sh` exits with status 1, the repository already holds its own copy of one of these files, such as its own `lefthook.yml`. `setup.sh` never overwrites a file that it didn't put. In that case, it puts no file at all, and names each such file. Move the settings out of each such file, the lefthook settings to `lefthook-repo.yml`. Then delete the file, and run `setup.sh` again.
+1. If `setup.sh` exits with status 1, it puts no file at all, and prints the cause and its fix. It exits with status 1 in these cases:
+
+   - The repository already holds its own copy of one of these files, such as its own `lefthook.yml`. `setup.sh` never overwrites a file that it didn't put, so it names each such file. Move the settings out of each such file, the lefthook settings to `lefthook-repo.yml`. Then delete the file, and run `setup.sh` again.
+   - The path isn't the root of a Git repository. Give the path of the directory that holds its `.git`.
+   - The clone of this repository hasn't checked out a tag, so `setup.sh` doesn't know which version to put. Check out a tag, such as by the `git -C repofiles checkout` command of the first step, and run `setup.sh` again.
 1. Commit the files.
 1. Run `lefthook install` once in each clone of the repository.
 
