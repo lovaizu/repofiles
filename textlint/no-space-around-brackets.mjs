@@ -1,9 +1,10 @@
 // The textlint rule ja-no-space-around-brackets, which finds a space next
 // to a full-width character around a bracket, code and a link in the places
 // that textlint-rule-preset-ja-spacing doesn't read. The preset finds such
-// a space in a paragraph and a list item, so the rule reads only the other
-// places, and each space gets one finding: around a bracket in a heading,
-// the text of a link, a cell of a table and a quote, and around a bracket,
+// a space in the plain text of a paragraph and a list item, so the rule
+// reads only the other places, and each space gets one finding: around a
+// bracket in a heading, the text of a link, a cell of a table, a quote, and
+// emphasis and strong in a paragraph and a list item, and around a bracket,
 // code and a link in the title of the front matter. Issue #39 holds the
 // problem.
 //
@@ -69,12 +70,12 @@ export default (require) => (context) => {
   // The text of $node, inside emphasis and strong too, as a writer reads
   // them as text of the same place, so a space just outside emphasis or
   // strong gets a finding by the bracket inside it. Any other node, such
-  // as a link, ends the text with "\0": a link in a heading or a cell is a
-  // node of its own, which the rule reads by itself, so each space gets
-  // one finding. $places holds, for each character of $text, the Str node
-  // it comes from and its index in the source of that node, or null where
-  // "\0" stands for a node. $source gives the source of a node, as
-  // getSource does for a node of the file.
+  // as a link, ends the text with "\0": a link in a heading, a cell or a
+  // paragraph is a node of its own, which the rule reads by itself, so
+  // each space gets one finding. $places holds, for each character of
+  // $text, the Str node it comes from and its index in the source of that
+  // node, or null where "\0" stands for a node. $source gives the source
+  // of a node, as getSource does for a node of the file.
   function textOf(node, source = getSource) {
     let text = "";
     const places = [];
@@ -96,11 +97,29 @@ export default (require) => (context) => {
     })(node);
     return { text, places };
   }
+  // Whether ja-no-space-around-parentheses of the preset reads Str $str:
+  // one right inside a paragraph that no quote holds.
+  function isReadByPreset(str) {
+    if (str.parent?.type !== Syntax.Paragraph) return false;
+    for (let parent = str.parent; parent; parent = parent.parent) {
+      if (parent.type === Syntax.BlockQuote) return false;
+    }
+    return true;
+  }
+  // Whether the preset finds the space at index $i of $text, the text of
+  // textOf with its $places: one with a bracket next to it in the same Str,
+  // which the preset reads.
+  function isFoundByPreset(text, places, i) {
+    const [str] = places[i];
+    const bracketInSameStr = (j) => places[j]?.[0] === str && brackets.includes(text[j]);
+    return (bracketInSameStr(i - 1) || bracketInSameStr(i + 1)) && isReadByPreset(str);
+  }
   // Reports each space next to a full-width character around a bracket in
-  // the text of $node.
+  // the text of $node, but a space that the preset finds.
   function check(node) {
     const { text, places } = textOf(node);
     for (const i of spacesAroundBrackets(text)) {
+      if (isFoundByPreset(text, places, i)) continue;
       const [str, index] = places[i];
       report(str, new RuleError(bracketMessage, { padding: locator.range([index, index + 1]) }));
     }
@@ -148,12 +167,7 @@ export default (require) => (context) => {
       if (frontMatter && node.range[0] < frontMatter.range[1]) checkTitle(node.children[0]);
       else check(node);
     },
-    [Syntax.Paragraph](node) {
-      // The preset skips a paragraph in a quote, a list item in a quote too.
-      for (let parent = node.parent; parent; parent = parent.parent) {
-        if (parent.type === Syntax.BlockQuote) return check(node);
-      }
-    },
+    [Syntax.Paragraph]: check,
     [Syntax.Link]: check,
     [Syntax.LinkReference]: check,
     [Syntax.TableCell]: check,

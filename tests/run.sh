@@ -207,9 +207,14 @@ findings "fail-japanese-spacing-around.md" \
 # - 35: a list item in a quote.
 # - 37: the text of a link in a quote, whose space gets one finding, not
 #   two.
-# A space between a half-width bracket and a half-width character, and the
-# space after > at the start of a line of a quote, get none, as
-# pass-japanese-spacing-brackets.md shows.
+# - 39: emphasis in a paragraph.
+# - 41: strong in a list item.
+# - 43: a space just outside emphasis in a paragraph.
+# - 45: a space next to a bracket of the plain text of a paragraph, which
+#   gets one finding of the preset, not a second of the rule.
+# A space between a half-width bracket and a half-width character, in a
+# quote and in emphasis too, and the space after > at the start of a line
+# of a quote, get none, as pass-japanese-spacing-brackets.md shows.
 brackets_message="かっこの外側、内側ともにスペースを入れません。"
 run_in "$here/cases/japanese" japanese fail-japanese-spacing-brackets.md
 findings "fail-japanese-spacing-brackets.md" \
@@ -240,7 +245,15 @@ findings "fail-japanese-spacing-brackets.md" \
   "- Line 35, ja-no-space-around-brackets (error): $brackets_message" \
   "- Line 35, ja-no-space-around-brackets (error): $brackets_message" \
   "- Line 37, ja-no-space-around-brackets (error): $brackets_message" \
-  "- Line 37, ja-no-space-around-brackets (error): $brackets_message"
+  "- Line 37, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 39, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 39, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 41, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 41, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 43, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 43, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 45, ja-spacing/ja-no-space-around-parentheses (error): $brackets_message" \
+  "- Line 45, ja-spacing/ja-no-space-around-parentheses (error): $brackets_message"
 # Each space of the example of Issue #39 in the title of the front matter,
 # around the brackets, the code and the link, quoted or not, gets one
 # finding of ja-no-space-around-brackets, at the line of the title, with

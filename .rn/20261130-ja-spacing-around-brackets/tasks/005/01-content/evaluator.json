@@ -1,0 +1,69 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "// a space in the plain text of a paragraph and a list item, so the rule",
+    "// reads only the other places, and each space gets one finding: around a",
+    "// bracket in a heading, the text of a link, a cell of a table, a quote, and",
+    "// emphasis and strong in a paragraph and a list item, and around a bracket,"
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "  - `ja-no-space-around-brackets` of [`textlint/no-space-around-brackets.mjs`](textlint/no-space-around-brackets.mjs), which finds such a space in the places that the preset doesn't read: around a bracket in a heading, the text of a link, a table, a quote, and emphasis and strong in a paragraph and a list item, such as `# 設定は （ファイル） に書く` and `_設定は （ファイル） に書く_`, and around a bracket, code, and a link in the title of the front matter, such as ``title: 先に `setup.sh` を流す``",
+    "  // Whether ja-no-space-around-parentheses of the preset reads Str $str:",
+    "  // one right inside a paragraph that no quote holds."
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "  // the text of $node, but a space that the preset finds: one with a bracket",
+    "  // next to it in the same Str that the preset reads.",
+    "      if (byPreset && isReadByPreset(str)) continue;"
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "# - 39: emphasis in a paragraph.",
+    "# - 41: strong in a list item.",
+    "# - 43: a space just outside emphasis in a paragraph.",
+    "# - 45: a space next to a bracket of the plain text of a paragraph, which",
+    "#   gets one finding of the preset, not a second of the rule.",
+    "_read [1] first_."
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "run_in \"$here/cases/japanese\" japanese fail-japanese-spacing-brackets.md"
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "  \"- Line 39, ja-no-space-around-brackets (error): $brackets_message\" \\",
+    "  \"- Line 43, ja-no-space-around-brackets (error): $brackets_message\" \\",
+    "  \"- Line 45, ja-spacing/ja-no-space-around-parentheses (error): $brackets_message\" \\",
+    "  \"- Line 45, ja-spacing/ja-no-space-around-parentheses (error): $brackets_message\""
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "for file in \"$here\"/cases/english/* \"$here\"/cases/japanese/* \"$here\"/cases/links/*; do"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "    echo \"prose.sh: the first argument must be english, japanese or links, not '${1:-}'.\" >&2"
+   ]
+  }
+ ],
+ "more": []
+}

@@ -39,6 +39,16 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Make the rule of repofiles find a space next to a full-width character around a bracket inside emphasis and strong in a paragraph and a list item, which the preset skips, with a test case, and make the README say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }
