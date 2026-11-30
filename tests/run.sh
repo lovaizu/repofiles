@@ -92,6 +92,61 @@ run_in "$tmp/above/repo" japanese fail-japanese.md docs/deep/fail-japanese.md
 want "the settings of textlint" 1
 finding textlint fail-japanese.md "no-mix-dearu-desumasu (error)"
 finding textlint docs/deep/fail-japanese.md "no-mix-dearu-desumasu (info)"
+# The settings of textlint of the repository are for the rules of
+# Japanese, so they turn on no rule of Japanese for English.
+mkdir -p "$tmp/english-textlint"
+cp "$here/cases/english/pass-english.md" "$tmp/english-textlint/"
+printf '{"rules": {"preset-ja-technical-writing": {"sentence-length": {"max": 5}}}}\n' >"$tmp/english-textlint/.textlintrc.json"
+run_in "$tmp/english-textlint" english pass-english.md
+[ "$status" -eq 0 ] && [ -z "$out" ] || { echo "Failed: the settings of textlint of the repository should turn on no rule for English, but the check exited $status with:"; echo "$out"; failed=1; }
+
+# On English, each finding of no-ai-list-formatting and
+# no-ai-emphasis-patterns gets the English message of the shape of its
+# Japanese message, by textlint/english-messages.mjs. A new version of
+# @textlint-ja/textlint-rule-preset-ai-writing that changes a message
+# fails one of these tests.
+list_rule="@textlint-ja/ai-writing/no-ai-list-formatting (error)"
+emphasis_rule="@textlint-ja/ai-writing/no-ai-emphasis-patterns (error)"
+natural="can seem mechanical. Consider a more natural phrasing."
+run_in "$here/cases/english" english fail-english-ai-list-bold.md
+findings "fail-english-ai-list-bold.md" \
+  "- Line 3, $list_rule: The combination of bold (**) and a colon (:) in a list item $natural"
+run_in "$here/cases/english" english fail-english-ai-list-hyphen.md
+findings "fail-english-ai-list-hyphen.md" \
+  "- Line 3, $list_rule: The combination of bold (**) and a hyphen (-) in a list item $natural"
+run_in "$here/cases/english" english fail-english-ai-list-dash.md
+findings "fail-english-ai-list-dash.md" \
+  "- Line 3, Google.EmDash (error): Don't put a space before or after a dash." \
+  "- Line 3, $list_rule: The combination of bold (**) and a dash (—) in a list item $natural"
+run_in "$here/cases/english" english fail-english-ai-list-emoji.md
+findings "fail-english-ai-list-emoji.md" \
+  "- Line 3, $list_rule: The emoji \"✅\" in a list item can seem mechanical to some readers. Consider writing it as text too."
+run_in "$here/cases/english" english fail-english-ai-emphasis-emoji.md
+findings "fail-english-ai-emphasis-emoji.md" \
+  "- Line 3, $emphasis_rule: The combination of an emoji and bold text $natural"
+run_in "$here/cases/english" english fail-english-ai-emphasis-list-emoji.md
+findings "fail-english-ai-emphasis-list-emoji.md" \
+  "- Line 3, $emphasis_rule: The combination of an emoji and bold text in a list item $natural"
+run_in "$here/cases/english" english fail-english-ai-emphasis-prefix.md
+findings "fail-english-ai-emphasis-prefix.md" \
+  "- Line 3, $emphasis_rule: A bold info prefix such as \"**注意**\" $natural"
+run_in "$here/cases/english" english fail-english-ai-emphasis-list-prefix.md
+findings "fail-english-ai-emphasis-list-prefix.md" \
+  "- Line 3, $emphasis_rule: A bold info prefix such as \"**注意**\" in a list item $natural"
+run_in "$here/cases/english" english fail-english-ai-emphasis-heading.md
+findings "fail-english-ai-emphasis-heading.md" \
+  "- Line 3, $emphasis_rule: Bold text in a heading isn't needed. A heading is already emphasis, so bold text in it is redundant."
+# A message of another shape keeps its Japanese, such as one that a new
+# version of the preset gives a separator that it names in another way.
+other_shape="リストアイテムで強調（**）と区切り文字（~）の組み合わせは機械的な印象を与える可能性があります。より自然な表現を検討してください。"
+kept="$(node --input-type=module -e 'const { englishMessage } = await import(process.argv[1]); process.stdout.write(englishMessage(process.argv[2]));' "$here/../textlint/english-messages.mjs" "$other_shape")"
+[ "$kept" = "$other_shape" ] || { echo "Failed: a message of another shape should keep its Japanese, $other_shape, but became: $kept"; failed=1; }
+# On Japanese, the findings keep their Japanese messages.
+mkdir -p "$tmp/japanese-ai-writing"
+printf -- '- **速度**: チェックは速く終わる。\n' >"$tmp/japanese-ai-writing/list.md"
+run_in "$tmp/japanese-ai-writing" japanese list.md
+findings "the Japanese list.md" \
+  "- Line 1, $list_rule: リストアイテムで強調（**）とコロン（:）の組み合わせは機械的な印象を与える可能性があります。より自然な表現を検討してください。"
 
 # A tool that fails stops the commit, with all that it printed and the fix.
 fix="Otherwise, run $(cd "$here/.." && pwd)/install.sh again, and if the check still fails, report it with this message in an issue of https://github.com/lovaizu/repofiles/issues."
@@ -138,7 +193,10 @@ grep -qF "Vale on lefthook.yml" <<<"$out" && { echo "Failed: the checks should l
 
 # Each sentence of the case of ja-no-unneeded-comma gets a finding of its
 # own, as do the title of the front matter, the heading and the table, and
-# a repository changes the rule in its settings, as any other rule.
+# a repository changes the rule in its settings, as any other rule. With
+# the rule off, a comma after a short topic, such as 設定は、, gets no
+# finding, as textlint-rule-preset-ai-words-ja turns its
+# no-short-topic-comma off by default.
 mkdir -p "$tmp/comma"
 cp "$here/cases/japanese/fail-japanese-comma.md" "$tmp/comma/"
 run_in "$tmp/comma" japanese fail-japanese-comma.md
@@ -152,6 +210,70 @@ want "ja-no-unneeded-comma at the level info" 0 "ja-no-unneeded-comma (info)"
 printf '{"rules": {"ja-no-unneeded-comma": false}}\n' >"$tmp/comma/.textlintrc.json"
 run_in "$tmp/comma" japanese fail-japanese-comma.md
 [ "$status" -eq 0 ] && [ -z "$out" ] || { echo "Failed: ja-no-unneeded-comma: false should turn off the rule, but the check exited $status with:"; echo "$out"; failed=1; }
+
+# Each word and phrase of the list of textlint-rule-preset-ai-words-ja
+# gets one finding of ai-words-ja/no-ai-words, in a form other than its
+# dictionary form too, such as 効きます, and no other finding. 静かに gets
+# a finding before a verb, at line 101, and before a passive verb of a
+# noun, at line 103.
+ai_message="はAIが書いた文章で多用される表現です。別の表現に言い換えられないか検討してください。"
+pull_message='値を読む意味で "引く" を使うと、"下線を引く" のような本来の意味と混ざります。'
+run_in "$here/cases/japanese" japanese fail-japanese-ai-words.md
+findings "fail-japanese-ai-words.md" \
+  "- Line 3, ai-words-ja/no-ai-words (error): \"効く\" $ai_message" \
+  "- Line 5, ai-words-ja/no-ai-words (error): \"壊れる\" $ai_message" \
+  "- Line 7, ai-words-ja/no-ai-words (error): \"走る\" $ai_message" \
+  "- Line 9, ai-words-ja/no-ai-words (error): \"焼く\" (焼き込む) $ai_message" \
+  "- Line 11, ai-words-ja/no-ai-words (error): \"黙って\" $ai_message" \
+  "- Line 13, ai-words-ja/no-ai-words (error): \"〜に落ちる\" $ai_message" \
+  "- Line 15, ai-words-ja/no-ai-words (error): \"崩す\" $ai_message" \
+  "- Line 17, ai-words-ja/no-ai-words (error): \"値を動かす\" $ai_message" \
+  "- Line 19, ai-words-ja/no-ai-words (error): \"〜から引く\" $ai_message$pull_message" \
+  "- Line 21, ai-words-ja/no-ai-words (error): \"経路\" $ai_message" \
+  "- Line 23, ai-words-ja/no-ai-words (error): \"死活\" $ai_message" \
+  "- Line 25, ai-words-ja/no-ai-words (error): \"漏れ\" $ai_message" \
+  "- Line 27, ai-words-ja/no-ai-words (error): \"帰結\" $ai_message" \
+  "- Line 29, ai-words-ja/no-ai-words (error): \"原初\" $ai_message" \
+  "- Line 31, ai-words-ja/no-ai-words (error): \"穴\" $ai_message" \
+  "- Line 33, ai-words-ja/no-ai-words (error): \"無差別\" $ai_message" \
+  "- Line 35, ai-words-ja/no-ai-words (error): \"正本\" $ai_message" \
+  "- Line 37, ai-words-ja/no-ai-words (error): \"部品\" $ai_message" \
+  "- Line 39, ai-words-ja/no-ai-words (error): \"検査\" $ai_message" \
+  "- Line 41, ai-words-ja/no-ai-words (error): \"正典\" $ai_message" \
+  "- Line 43, ai-words-ja/no-ai-words (error): \"配線する\" $ai_message" \
+  "- Line 45, ai-words-ja/no-ai-words (error): \"太る\" $ai_message" \
+  "- Line 47, ai-words-ja/no-ai-words (error): \"見張る\" $ai_message" \
+  "- Line 49, ai-words-ja/no-ai-words (error): \"原料\" $ai_message" \
+  "- Line 51, ai-words-ja/no-ai-words (error): \"実測\" $ai_message" \
+  "- Line 53, ai-words-ja/no-ai-words (error): \"疑う\" $ai_message" \
+  "- Line 55, ai-words-ja/no-ai-words (error): \"照合\" $ai_message" \
+  "- Line 57, ai-words-ja/no-ai-words (error): \"見落とす\" $ai_message" \
+  "- Line 59, ai-words-ja/no-ai-words (error): \"突き合わせる\" $ai_message" \
+  "- Line 61, ai-words-ja/no-ai-words (error): \"断定\" $ai_message" \
+  "- Line 63, ai-words-ja/no-ai-words (error): \"入口\" $ai_message" \
+  "- Line 65, ai-words-ja/no-ai-words (error): \"土台\" $ai_message" \
+  "- Line 67, ai-words-ja/no-ai-words (error): \"道具\" $ai_message" \
+  "- Line 69, ai-words-ja/no-ai-words (error): \"核心\" $ai_message" \
+  "- Line 71, ai-words-ja/no-ai-words (error): \"構図\" $ai_message" \
+  "- Line 73, ai-words-ja/no-ai-words (error): \"線引き\" $ai_message" \
+  "- Line 75, ai-words-ja/no-ai-words (error): \"事故\" $ai_message" \
+  "- Line 77, ai-words-ja/no-ai-words (error): \"混ざる\" $ai_message" \
+  "- Line 79, ai-words-ja/no-ai-words (error): \"落とし穴\" $ai_message" \
+  "- Line 81, ai-words-ja/no-ai-words (error): \"破綻\" $ai_message" \
+  "- Line 83, ai-words-ja/no-ai-words (error): \"素通り\" $ai_message" \
+  "- Line 85, ai-words-ja/no-ai-words (error): \"切り分ける\" $ai_message" \
+  "- Line 87, ai-words-ja/no-ai-words (error): \"潰す\" $ai_message" \
+  "- Line 89, ai-words-ja/no-ai-words (error): \"踏み込む\" $ai_message" \
+  "- Line 91, ai-words-ja/no-ai-words (error): \"溶かす\" $ai_message" \
+  "- Line 93, ai-words-ja/no-ai-words (error): \"既定では\" $ai_message" \
+  "- Line 95, ai-words-ja/no-ai-words (error): \"定番\" $ai_message" \
+  "- Line 97, ai-words-ja/no-ai-words (error): \"定石\" $ai_message" \
+  "- Line 99, ai-words-ja/no-ai-words (error): \"〜した瞬間\" $ai_message" \
+  "- Line 101, ai-words-ja/no-ai-words (error): \"静かに\" $ai_message" \
+  "- Line 103, ai-words-ja/no-ai-words (error): \"静かに\" $ai_message" \
+  "- Line 105, ai-words-ja/no-ai-words (error): \"無言\" $ai_message" \
+  "- Line 107, ai-words-ja/no-ai-words (error): \"門\" $ai_message" \
+  "- Line 109, ai-words-ja/no-ai-words (error): \"ゲート\" $ai_message"
 
 # The line after a hard break in a list item gets the finding of
 # ja-no-unneeded-comma, as in a paragraph: the break of a backslash and the

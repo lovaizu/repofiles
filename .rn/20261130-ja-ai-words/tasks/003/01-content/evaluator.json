@@ -1,0 +1,46 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N2",
+      "lines": [
+        "  - [`textlint-rule-preset-ai-words-ja`](https://github.com/p1ass/textlint-rule-preset-ai-words-ja), which finds a word or a phrase that AI agents often write in Japanese, such as 効く, 検査, or 土台, in each of its forms, such as 効きます"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "    \"preset-ai-words-ja\": true,",
+        "    \"ja-no-unneeded-comma\": true,"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "# the rule off, a comma after a short topic, such as 設定は、, gets no",
+        "# finding, as textlint-rule-preset-ai-words-ja turns its",
+        "# no-short-topic-comma off by default."
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "run_in \"$tmp/comma\" japanese fail-japanese-comma.md"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "printf '{\"rules\": {\"ja-no-unneeded-comma\": false}}\\n' >\"$tmp/comma/.textlintrc.json\"",
+        "[ \"$status\" -eq 0 ] && [ -z \"$out\" ] || { echo \"Failed: ja-no-unneeded-comma: false should turn off the rule, but the check exited $status with:\"; echo \"$out\"; failed=1; }"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "set -uo pipefail"
+      ]
+    }
+  ],
+  "more": []
+}

@@ -1,20 +1,26 @@
-# The checks of prose.sh. Vale checks the English with the Google developer
-# documentation style, textlint checks the Japanese, and lychee checks the
-# links. Each check adds its findings to $fails or $shows, by the level that
-# the tool gives them, and a note for each file that it didn't check to
-# $notes. Run install.sh first, as prose.sh does.
+# The checks of prose.sh. Vale and textlint check the English, with the
+# rules that the README names, textlint checks the Japanese, and lychee
+# checks the links. Each check adds its findings to $fails or $shows, by
+# the level that the tool gives them, and a note for each file that it
+# didn't check to $notes. Run install.sh first, as prose.sh does.
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 . "$root/lib/paths.sh"
-# The tools of mise.toml, and the Google style where Vale looks for it.
+# The tools of mise.toml.
 eval "$(mise -C "$root" env -s bash)"
-VALE_STYLES_PATH="$(mise -C "$root" where http:vale-google)"
-export VALE_STYLES_PATH
 fails=""
 shows=""
 notes=()
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
+
+# Vale looks for a style in one directory beside the StylesPath of its
+# settings, VALE_STYLES_PATH, so this directory links there the Google style
+# and ai-tells, which mise installs apart.
+mkdir "$work/styles"
+ln -s "$(mise -C "$root" where http:vale-google)/Google" "$work/styles/Google"
+ln -s "$(mise -C "$root" where http:vale-ai-tells)/styles/ai-tells" "$work/styles/ai-tells"
+export VALE_STYLES_PATH="$work/styles"
 
 # Vale reads vale/.vale.ini as its user-level file, through
 # XDG_CONFIG_HOME, and lays the settings of the repository over it. The
@@ -105,11 +111,13 @@ vale_reads='\.(md|mdown|markdown|markdn|[Rr]md|mdx|myst|qmd|adoc|asciidoc|asc|rs
 # Vale reads the title again, as a heading at its line, from stdin with the
 # path of the file, so that the same settings apply. That run's findings
 # take the place of those of the first run on that line.
+# Then textlint checks the same files, with the settings of English.
 check_english() {
-  local file config status title line
+  local file config status title line texts=()
   for file in "$@"; do
     [[ "$file" =~ $vale_reads ]] || continue
     is_text "$file" || continue
+    texts+=("$file")
     config="$(vale_config "$file")"
     (path="$PWD/$file" && cd "${config%/*}" && XDG_CONFIG_HOME="$work/vale-home" vale --config="$config" --no-exit --output=JSON "$path") >"$work/out" 2>"$work/err"
     status=$?
@@ -138,22 +146,32 @@ check_english() {
       fail_run Vale "jq couldn't read its report" "$file"
     fi
   done
+  run_textlint english ${texts[@]+"${texts[@]}"}
 }
 
-# Runs textlint once on all the files given, by textlint/check.mjs, which
-# says how it checks each file and writes its report to
-# $work/textlint.json.
-check_japanese() {
-  local file texts=() status
-  for file in "$@"; do is_text "$file" && texts+=("$file"); done
-  [ "${#texts[@]}" -gt 0 ] || return 0
-  node "$root/textlint/check.mjs" "$textlint_dir/node_modules" "$work" "${texts[@]}" >"$work/out" 2>"$work/err"
+# Runs textlint once on all the files given, with the settings of
+# language $1, english or japanese, by textlint/check.mjs, which says how
+# it checks each file and writes its report to $work/textlint.json. Each
+# file has passed is_text.
+run_textlint() {
+  local language="$1" status
+  shift
+  [ "$#" -gt 0 ] || return 0
+  node "$root/textlint/check.mjs" "$textlint_dir/node_modules" "$work" "$language" "$@" >"$work/out" 2>"$work/err"
   status=$?
   if [ "$status" -ne 0 ]; then
-    fail_run textlint "Node exited $status" "${texts[@]}"
+    fail_run textlint "Node exited $status" "$@"
   elif ! add_findings textlint "$(cat "$work/textlint.json")"; then
-    fail_run textlint "jq couldn't read its report" "${texts[@]}"
+    fail_run textlint "jq couldn't read its report" "$@"
   fi
+}
+
+# Runs textlint with the settings of Japanese on each file given that
+# holds text.
+check_japanese() {
+  local file texts=()
+  for file in "$@"; do is_text "$file" && texts+=("$file"); done
+  run_textlint japanese ${texts[@]+"${texts[@]}"}
 }
 
 # The files whose links lychee reads apart from their code: Markdown, HTML

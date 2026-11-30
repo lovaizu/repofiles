@@ -2,6 +2,30 @@
 
 lockfile_version = 4
 
+[[tools."http:vale-ai-tells"]]
+version = "1.37.0"
+backend = "http:vale-ai-tells"
+specifiers = ["1.37.0"]
+
+[tools."http:vale-ai-tells".options]
+strip_components = "1"
+
+[tools."http:vale-ai-tells"."platforms.linux-arm64"]
+checksum = "sha256:f8d1e981abbfbac1aa092d1623a1ac9bc935f0b15e8071e7a072915abddf0570"
+url = "https://github.com/tbhb/vale-ai-tells/releases/download/v1.37.0/ai-tells.zip"
+
+[tools."http:vale-ai-tells"."platforms.linux-x64"]
+checksum = "sha256:f8d1e981abbfbac1aa092d1623a1ac9bc935f0b15e8071e7a072915abddf0570"
+url = "https://github.com/tbhb/vale-ai-tells/releases/download/v1.37.0/ai-tells.zip"
+
+[tools."http:vale-ai-tells"."platforms.macos-arm64"]
+checksum = "sha256:f8d1e981abbfbac1aa092d1623a1ac9bc935f0b15e8071e7a072915abddf0570"
+url = "https://github.com/tbhb/vale-ai-tells/releases/download/v1.37.0/ai-tells.zip"
+
+[tools."http:vale-ai-tells"."platforms.macos-x64"]
+checksum = "sha256:f8d1e981abbfbac1aa092d1623a1ac9bc935f0b15e8071e7a072915abddf0570"
+url = "https://github.com/tbhb/vale-ai-tells/releases/download/v1.37.0/ai-tells.zip"
+
 [[tools."http:vale-google"]]
 version = "0.7.1"
 backend = "http:vale-google"

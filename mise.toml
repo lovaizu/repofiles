@@ -11,3 +11,9 @@ version = "0.7.1"
 url = "https://github.com/vale-cli/Google/releases/download/v{{ version }}/Google.zip"
 checksum = "sha256:4b67fca1f2a88595b2a578ab98bbf3017a23af677b04f93e862843f3ea1a9a0b"
 strip_components = 0
+
+[tools."http:vale-ai-tells"]
+version = "1.37.0"
+url = "https://github.com/tbhb/vale-ai-tells/releases/download/v{{ version }}/ai-tells.zip"
+checksum = "sha256:f8d1e981abbfbac1aa092d1623a1ac9bc935f0b15e8071e7a072915abddf0570"
+strip_components = 1
