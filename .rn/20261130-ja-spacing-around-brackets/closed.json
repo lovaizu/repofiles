@@ -59,6 +59,14 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Make front-matter-title.mjs give the checks a title of the front matter on more than one line, as one text per line at its place in the file, so that ja-no-space-around-brackets and each other check, Vale by title-line.mjs included, read it, with test cases, and make the README and the description of the pull request say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "closed": "canceled"
     }
   ]
 }

@@ -58,8 +58,8 @@
     "The lock keeps textlint-rule-ja-space-between-half-and-full-width at 3.0.4 for the rule of the checks, apart from the 3.1.0 that the preset brings, as the copy of the preset is off and a bump is outside this work.",
     "The user chose that the rule reads all the text of a file in any part, with the bracket rule of the preset (ja-no-space-around-parentheses) off, in place of reading only the places that the preset skips, as a list of places left gaps such as strikethrough and was hard to follow; this replaces each earlier decision on which places the rule reads.",
     "The user chose that the rule takes as brackets （）［］「」『』【】〈〉《》“” and the half-width ()[], as the half-width () is common in Japanese text and the preset missed it; a half-width bracket gets a finding only where the other side of the space is full-width, so English text gets none.",
-    "A multi-line title of the front matter stays without a finding, as front-matter-title.mjs, which this work doesn't change, gives the rules only a one-line title.",
-    "The rule reads the alt text of an image too, as a writer reads it as text of the file and the README says the rule reads any part of the text."
+    "The rule reads the alt text of an image too, as a writer reads it as text of the file and the README says the rule reads any part of the text.",
+    "A title of the front matter on more than one line stays unread, as the vital few: none of the 7 titles of the 8 lovaizu repositories is on more than one line, and the user judged it trivial; no issue keeps it."
   ],
   "rn": "0.13.0"
 }
