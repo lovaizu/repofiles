@@ -40,7 +40,8 @@
               "An English file with a list item such as - **X**: ..., bold in a heading, an emoji with bold, a heading such as In Conclusion, or an opener such as Here's what you need to know gets a finding that stops the commit.",
               "The English texts of the lovaizu repositories get no false finding: only the 6 list items of ccpm with a bold label, which are the shape the rule is for.",
               "The Japanese checks find what they found before with ai-writing 1.7.2."
-            ]
+            ],
+            "stage": "trying"
           }
         ]
       }
