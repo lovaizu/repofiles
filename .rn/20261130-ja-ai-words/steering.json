@@ -13,7 +13,7 @@
               "A Japanese text of a lovaizu repository in use, and each pass case of the tests, gets no new finding.",
               "A comma after a short topic gets no second finding, as ja-no-unneeded-comma already finds it."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
