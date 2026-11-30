@@ -41,7 +41,7 @@
               "The English texts of the lovaizu repositories get no false finding: only the 6 list items of ccpm with a bold label, which are the shape the rule is for.",
               "The Japanese checks find what they found before with ai-writing 1.7.2."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
@@ -75,7 +75,8 @@
     "A colon before a block and a bold label such as **Note:** get no check in English, as both are usual English and the Google style asks for Note:.",
     "No test case is added for a list item with a bold label and a dash, nor for a repository's textlint settings that turn ai-writing off, as the evaluator found them untested: the rule matches the dash as it matches the colon, which a case shows, and the test that the English run reads no .textlintrc of the repository already shows the one way those settings reach it.",
     "On English, the checks give each finding of no-ai-list-formatting and no-ai-emphasis-patterns in English, as the user chose: repofiles maps each of the fixed shapes of their Japanese messages to an English message, keeps the Japanese message where none matches, and its tests pin each English message, so that a new version of the preset that changes a message fails a test. The preset has no way to give its messages in another language.",
-    "The shapes of AI writing in English are enough, as the user's only gap at the hand-over was the Japanese messages, which they chose to have in English, and that is made: each shape stops an English file with an English message, as the evaluator saw."
+    "The shapes of AI writing in English are enough, as the user's only gap at the hand-over was the Japanese messages, which they chose to have in English, and that is made: each shape stops an English file with an English message, as the evaluator saw.",
+    "The README keeps no word on no-short-topic-comma of ai-words-ja, though the inspector asked for one as ja-spacing names its rules that are off, as repofiles turns nothing off there and an earlier decision cut that sentence."
   ],
   "rn": "0.14.0"
 }
