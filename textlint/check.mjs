@@ -15,6 +15,7 @@ import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 import { englishSettings, japaneseSettings } from "./config.mjs";
+import { englishMessage } from "./english-messages.mjs";
 
 const [modules, work, language, ...files] = process.argv.slice(2);
 const require = createRequire(path.join(path.resolve(modules), "x.js"));
@@ -66,6 +67,10 @@ async function load(config, n) {
 // the directory of each file in Japanese. English has one.
 const settingsOf = language === "english" ? englishSettings : (file) => japaneseSettings(modules, path.dirname(path.resolve(file)), process.cwd());
 
+// The message of a finding: in English, that of english-messages.mjs, as
+// the rules of English that textlint runs report in Japanese.
+const messageOf = language === "english" ? englishMessage : (message) => message;
+
 // The linter of each settings file.
 const linters = new Map();
 const report = { files: [] };
@@ -81,7 +86,7 @@ for (const file of files) {
     line: message.line,
     check: message.ruleId,
     level: levels[message.ruleId] || { 1: "warning", 2: "error", 3: "info" }[message.severity] || "error",
-    message: message.message,
+    message: messageOf(message.message),
   }));
   report.files.push({ file, findings });
 }

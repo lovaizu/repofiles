@@ -100,6 +100,54 @@ printf '{"rules": {"preset-ja-technical-writing": {"sentence-length": {"max": 5}
 run_in "$tmp/english-textlint" english pass-english.md
 [ "$status" -eq 0 ] && [ -z "$out" ] || { echo "Failed: the settings of textlint of the repository should turn on no rule for English, but the check exited $status with:"; echo "$out"; failed=1; }
 
+# On English, each finding of no-ai-list-formatting and
+# no-ai-emphasis-patterns gets the English message of the shape of its
+# Japanese message, by textlint/english-messages.mjs. A new version of
+# @textlint-ja/textlint-rule-preset-ai-writing that changes a message
+# fails one of these tests.
+list_rule="@textlint-ja/ai-writing/no-ai-list-formatting (error)"
+emphasis_rule="@textlint-ja/ai-writing/no-ai-emphasis-patterns (error)"
+natural="can seem mechanical. Consider a more natural phrasing."
+run_in "$here/cases/english" english fail-english-ai-list-bold.md
+findings "fail-english-ai-list-bold.md" \
+  "- Line 3, $list_rule: The combination of bold (**) and a colon (:) in a list item $natural"
+run_in "$here/cases/english" english fail-english-ai-list-hyphen.md
+findings "fail-english-ai-list-hyphen.md" \
+  "- Line 3, $list_rule: The combination of bold (**) and a hyphen (-) in a list item $natural"
+run_in "$here/cases/english" english fail-english-ai-list-dash.md
+findings "fail-english-ai-list-dash.md" \
+  "- Line 3, Google.EmDash (error): Don't put a space before or after a dash." \
+  "- Line 3, $list_rule: The combination of bold (**) and a dash (—) in a list item $natural"
+run_in "$here/cases/english" english fail-english-ai-list-emoji.md
+findings "fail-english-ai-list-emoji.md" \
+  "- Line 3, $list_rule: The emoji \"✅\" in a list item can seem mechanical to some readers. Consider writing it as text too."
+run_in "$here/cases/english" english fail-english-ai-emphasis-emoji.md
+findings "fail-english-ai-emphasis-emoji.md" \
+  "- Line 3, $emphasis_rule: The combination of an emoji and bold text $natural"
+run_in "$here/cases/english" english fail-english-ai-emphasis-list-emoji.md
+findings "fail-english-ai-emphasis-list-emoji.md" \
+  "- Line 3, $emphasis_rule: The combination of an emoji and bold text in a list item $natural"
+run_in "$here/cases/english" english fail-english-ai-emphasis-prefix.md
+findings "fail-english-ai-emphasis-prefix.md" \
+  "- Line 3, $emphasis_rule: A bold info prefix such as \"**注意**\" $natural"
+run_in "$here/cases/english" english fail-english-ai-emphasis-list-prefix.md
+findings "fail-english-ai-emphasis-list-prefix.md" \
+  "- Line 3, $emphasis_rule: A bold info prefix such as \"**注意**\" in a list item $natural"
+run_in "$here/cases/english" english fail-english-ai-emphasis-heading.md
+findings "fail-english-ai-emphasis-heading.md" \
+  "- Line 3, $emphasis_rule: Bold text in a heading isn't needed. A heading is already emphasis, so bold text in it is redundant."
+# A message of another shape keeps its Japanese, such as one that a new
+# version of the preset gives a separator that it names in another way.
+other_shape="リストアイテムで強調（**）と区切り文字（~）の組み合わせは機械的な印象を与える可能性があります。より自然な表現を検討してください。"
+kept="$(node --input-type=module -e 'const { englishMessage } = await import(process.argv[1]); process.stdout.write(englishMessage(process.argv[2]));' "$here/../textlint/english-messages.mjs" "$other_shape")"
+[ "$kept" = "$other_shape" ] || { echo "Failed: a message of another shape should keep its Japanese, $other_shape, but became: $kept"; failed=1; }
+# On Japanese, the findings keep their Japanese messages.
+mkdir -p "$tmp/japanese-ai-writing"
+printf -- '- **速度**: チェックは速く終わる。\n' >"$tmp/japanese-ai-writing/list.md"
+run_in "$tmp/japanese-ai-writing" japanese list.md
+findings "the Japanese list.md" \
+  "- Line 1, $list_rule: リストアイテムで強調（**）とコロン（:）の組み合わせは機械的な印象を与える可能性があります。より自然な表現を検討してください。"
+
 # A tool that fails stops the commit, with all that it printed and the fix.
 fix="Otherwise, run $(cd "$here/.." && pwd)/install.sh again, and if the check still fails, report it with this message in an issue of https://github.com/lovaizu/repofiles/issues."
 mkdir -p "$tmp/broken"

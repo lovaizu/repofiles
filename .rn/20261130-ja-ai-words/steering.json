@@ -47,15 +47,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "006",
-      "task": "Make the checks of English give each finding of no-ai-list-formatting and no-ai-emphasis-patterns with an English message, mapped by repofiles from the shape of its Japanese message, the Japanese message kept where none matches, with a test of each English message.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "entry": "01-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
     "The work closes Issue #38, with its State when done as the goal.",

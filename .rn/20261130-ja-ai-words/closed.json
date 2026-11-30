@@ -47,6 +47,16 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Make the checks of English give each finding of no-ai-list-formatting and no-ai-emphasis-patterns with an English message, mapped by repofiles from the shape of its Japanese message, the Japanese message kept where none matches, with a test of each English message.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }
