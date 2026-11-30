@@ -1,23 +1,130 @@
 # Lovaizu repofiles
 
-The files that lovaizu repositories share, as dotfiles are for a home directory. With them, each repository runs the same checks of its prose before each commit, in CI, and before Claude Code posts an Issue or a pull request. The checks stop text that falls short, so that the writer rethinks it for its reader.
+Lovaizu repofiles is a set of files that lovaizu repositories share, as dotfiles are for a home directory, so that each repository runs the same checks of its prose.
 
-`setup.sh` puts the files into a repository at a version of this one, and a repository updates them by running it again at a newer version. A repository keeps its own settings in files that `setup.sh` doesn't write.
+Each version is below 1.0, so a newer version can change what the checks stop and the settings that they read.
 
-## Set up or update a repository
+Lovaizu repofiles is for you when you keep a lovaizu repository and want its prose checked before each commit, in CI, and before Claude Code posts an Issue or a pull request. With it, you rethink for its reader each text that falls short, as the checks stop the text.
 
-Install [mise](https://mise.jdx.dev/installing-mise.html) and [lefthook](https://lefthook.dev). Then, in a clone of this repository, check out the tag of the version, and run `setup.sh` with the path of the repository:
+## Non-goals
+
+- Lovaizu repofiles doesn't check a language other than English and Japanese.
+- The checks don't rewrite a text. They stop it and name each finding, and the writer rewrites it.
+- The checks don't check code, such as whether a script runs. They read prose and links alone, as [What the checks check](#what-the-checks-check) says.
+- The Claude Code hook doesn't check a text that goes to GitHub in a way other than a `gh issue` or `gh pr` command that Claude Code runs, such as on the GitHub website or by `gh api`.
+
+## Requirements
+
+- Linux or macOS on an x64 or arm64 machine, as `mise.lock` pins the tools of the checks for those machines and for no other: `uname -s` shows `Linux` or `Darwin`.
+- [Git](https://git-scm.com/downloads): `git --version` shows it.
+- [mise](https://mise.jdx.dev/installing-mise.html): `mise --version` shows it.
+- [lefthook](https://lefthook.dev): `lefthook version` shows it.
+- For the Claude Code hook alone, [Claude Code](https://code.claude.com/docs/en/setup) and [`gh`](https://cli.github.com), the command of GitHub, as the hook checks the texts of the `gh` commands that Claude Code runs: `claude --version` and `gh --version` show them.
+
+## Installation
+
+`setup.sh` puts the files into a repository at a version of this repository. To update the files, you run `setup.sh` again at a newer version.
+
+### Set up a repository
+
+1. Clone this repository, check out its newest tag, and run `setup.sh` with the path of the repository:
+
+   ```sh
+   git clone https://github.com/lovaizu/repofiles.git
+   git -C repofiles checkout "$(git -C repofiles describe --tags --abbrev=0 origin/main)"
+   repofiles/setup.sh ~/work/lovaizu/telldes
+   ```
+
+   `setup.sh` puts `lefthook.yml`, `.github/workflows/lint.yml`, `.github/workflows/daily.yml`, `.claude/settings.json`, and `.claude/hooks/check-texts.sh`, each with that version. It names each file and the version as it puts the file.
+
+1. If `setup.sh` exits with status 1, the repository already holds its own copy of one of these files, such as its own `lefthook.yml`. `setup.sh` never overwrites a file that it didn't put. In that case, it puts no file at all, and names each such file. Move the settings out of each such file, the lefthook settings to `lefthook-repo.yml`. Then delete the file, and run `setup.sh` again.
+1. Commit the files.
+1. Run `lefthook install` once in each clone of the repository.
+
+### See that the checks work
+
+In the repository, commit a Markdown file with a link that leads nowhere, and the `links` check stops the commit. The first check in a clone downloads the tools of the checks, so it takes longer than the next ones:
 
 ```sh
-git -C repofiles checkout v0.2.0
+cd ~/work/lovaizu/telldes
+printf '# Demo\n\nRead [the steps](setup.md).\n' >demo.md
+git add demo.md
+git commit -m "Add the demo"
+```
+
+The commit stops, and the `links` check names the link:
+
+```text
+lychee on demo.md:
+- Line 3, dead-link (error): setup.md: File not found. Check if file exists and path is correct
+```
+
+Then delete the file with `git rm -f demo.md`.
+
+### See that the Claude Code hook works
+
+In the repository, give the hook the input that Claude Code gives it before Claude Code runs a `gh issue create` command whose body breaks a rule of the English check. The hook only reads the command, so nothing goes to GitHub:
+
+```sh
+echo '{"tool_name": "Bash", "tool_input": {"command": "gh issue create --title Demo --body \"Use a tool, e.g. Vale.\""}}' |
+  CLAUDE_PROJECT_DIR="$PWD" bash .claude/hooks/check-texts.sh
+```
+
+The hook denies the command, so Claude Code wouldn't run it:
+
+```text
+{
+  "hookSpecificOutput": {
+    "hookEventName": "PreToolUse",
+    "permissionDecision": "deny",
+```
+
+The `permissionDecisionReason` that follows names the finding of the `english` check, `Google.Latin (error): Use 'for example' instead of 'e.g.'`, in the body of the command.
+
+### Update a repository
+
+Fetch the new tags in the clone of this repository, check out the newest, and run `setup.sh` again:
+
+```sh
+git -C repofiles fetch
+git -C repofiles checkout "$(git -C repofiles describe --tags --abbrev=0 origin/main)"
 repofiles/setup.sh ~/work/lovaizu/telldes
 ```
 
-`setup.sh` puts `lefthook.yml`, `.github/workflows/lint.yml`, `.github/workflows/daily.yml`, `.claude/settings.json` and `.claude/hooks/check-texts.sh`, each with that version. It never overwrites a file that it didn't put, and names any such file. Commit the files, and run `lefthook install` once in each clone of the repository.
+## What the checks check
 
-To update, check out the newer tag, and run `setup.sh` again.
+A finding at the level warning or error stops the text, and a lower one only shows. Each check reads the Markdown files, the files that people read and the prompts, unless the repository gives it other files with `glob` in its `lefthook-repo.yml`. Of the files that it gets, each check reads only those in which its tool can tell the prose from the code. Vale reads markup, such as Markdown, and the comments of code, of YAML, and of TOML. textlint reads Markdown and plain text. lychee reads Markdown, HTML, and plain text. The checks leave out any other file, such as JSON, a shell script, or a file with no extension, as the tool would read its code as prose.
+
+- `english` checks English by [Vale](https://vale.sh) with the [Google developer documentation style](https://developers.google.com/style). Vale reads the title of the front matter as a heading too, by [`textlint/title-line.mjs`](textlint/title-line.mjs).
+- `japanese` checks Japanese by [textlint](https://textlint.org), with these rules:
+  - [`textlint-rule-preset-ja-technical-writing`](https://github.com/textlint-ja/textlint-rule-preset-ja-technical-writing)
+  - [`@textlint-ja/textlint-rule-preset-ai-writing`](https://github.com/textlint-ja/textlint-rule-preset-ai-writing)
+  - [`@textlint-ja/textlint-rule-no-synonyms`](https://github.com/textlint-ja/textlint-rule-no-synonyms), which finds two spellings of the same word in one text, such as サーバー and サーバ, by the [synonym dictionary of Sudachi](https://github.com/WorksApplications/SudachiDict/blob/develop/docs/synonyms.md)
+  - [`textlint-rule-ja-hiragana-keishikimeishi`](https://github.com/lostandfound/textlint-rule-ja-hiragana-keishikimeishi), [`textlint-rule-ja-hiragana-hojodoushi`](https://github.com/lostandfound/textlint-rule-ja-hiragana-hojodoushi), and [`textlint-rule-ja-hiragana-fukushi`](https://github.com/lostandfound/textlint-rule-ja-hiragana-fukushi)
+  - [`textlint-rule-ja-space-between-half-and-full-width`](https://github.com/textlint-ja/textlint-rule-preset-ja-spacing/tree/master/packages/textlint-rule-ja-space-between-half-and-full-width), with `space: never` and `lintStyledNode: true`, so that it reads a heading, a link, a table, emphasis, and a quote as it reads a paragraph
+  - `ja-no-unneeded-comma` of [`textlint/unneeded-comma.mjs`](textlint/unneeded-comma.mjs), which finds a comma `、` right after a particle, such as `は`, `を`, or `ので`, as such a comma marks no break
+  - [`textlint-rule-prh`](https://github.com/textlint-rule/textlint-rule-prh), when the repository names its dictionary
+  - The filters [`textlint-filter-rule-allowlist`](https://github.com/textlint/textlint-filter-rule-allowlist) and [`textlint-filter-rule-comments`](https://github.com/textlint/textlint-filter-rule-comments)
+  - The plugin of [`textlint/front-matter-title.mjs`](textlint/front-matter-title.mjs), which gives each rule the title of the front matter as a heading
+- `links` finds a link that leads nowhere, by [lychee](https://lychee.cli.rs): a path to a file that the repository doesn't hold, and an anchor that no heading of the file gives. Before a commit and on a push, it reads only the links within the repository, so that a site outside the repository never stops a commit, and the result depends on the repository alone.
+
+### Daily check of all links
+
+Each day, the workflow Daily checks all the links of the files of `links`, as the `lychee.toml` of the repository says, with the token of the workflow, so that GitHub answers more of the requests. On a finding, the run fails, and its log lists each link with its file and line. A failed run is the report, as GitHub emails it to the user who created the workflow, last changed its `cron`, or turned it back on, when that user's [notification settings](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs) send the failures of GitHub Actions.
+
+### Claude Code hook
+
+The Claude Code hook gives the title, body, and comment of each `gh issue` and `gh pr` command to the checks of the languages before the command runs, with the title as a heading, as GitHub shows it, and stops the command on a finding that stops the text.
+
+The hook checks each text with `english` or `japanese`, by the main language of the text outside code blocks and inline code. It weighs the count of Japanese characters against the count of English words. So an English text gets `english`, and a Japanese text gets `japanese`, whichever repository the command posts it to, unless the repository names the language of the file that holds the text, as [Language of a file that the hook checks](#language-of-a-file-that-the-hook-checks) says. An English text with Japanese only in code or in a few quoted words gets `english`, and a Japanese text with English terms, such as README or `setup.sh`, gets `japanese`.
+
+The hook passes at once a command that holds no `gh issue` or `gh pr`, as such a command posts no text. When the checks can't run, it stops the command with their error output.
 
 ## Settings of a repository
+
+A repository keeps its own settings in files that `setup.sh` doesn't write.
+
+### Files of each check
 
 `lefthook-repo.yml` holds the lefthook settings of the repository: the files of each check, and the checks that it turns off. For example, to leave out the files of `vendor/` and to turn off the Japanese check:
 
@@ -31,7 +138,11 @@ pre-commit:
       skip: true
 ```
 
-These settings apply to the checks of the files of the repository, not to the Claude Code hook. The hook picks the check of each text by its language, as [What the checks check](#what-the-checks-check) says. Where it picks the wrong check for a file that a command posts with `--body-file` or `-F`, name the language of the file by its path in `args` of the job `claude-code`, as glob=language pairs:
+These settings apply to the checks of the files of the repository, not to the Claude Code hook.
+
+### Language of a file that the hook checks
+
+The hook picks the check of each text by its language, as [Claude Code hook](#claude-code-hook) says. Where it picks the wrong check for a file that a command posts with `--body-file` or `-F`, name the language of the file by its path in `args` of the job `claude-code`, as glob=language pairs:
 
 ```yaml
 claude-code:
@@ -42,42 +153,27 @@ claude-code:
 
 A glob matches the path of the file from the root of the repository, and `*` in it matches any characters, `/` too. The first pair whose glob matches names the language, `english` or `japanese`. In YAML, quote a value that starts with `*`, such as `args: "*.ja.md=japanese"`. While `args` holds anything other than such pairs, the hook stops each command that posts a text, and names what it can't read.
 
+### Rules of each check
+
 A `.vale.ini` or `.textlintrc` in the repository changes the rules of the check of its directory and below. The docs of [Vale](https://vale.sh/docs/vale-ini) and [textlint](https://textlint.org/docs/configuring) say how to write each file. A `lychee.toml` at the root of the repository changes what the `links` check checks, as the [lychee docs](https://lychee.cli.rs/guides/config/) say, such as `exclude` to leave out a link that only a reader with access can follow. The checks lay the settings of the file over their own, so write only what you change.
 
-## What the checks check
+## Documentation
 
-A finding at the level warning or error stops the text, and a lower one only shows. Each check reads the Markdown files, the files that people read and the prompts, unless the repository gives it other files with `glob` in its `lefthook-repo.yml`. Of the files it gets, each check reads only those whose prose its tool reads apart from the code. Vale reads markup, such as Markdown, and the comments of code, of YAML, and of TOML. textlint reads Markdown and plain text. lychee reads Markdown, HTML, and plain text. The checks leave out any other file, such as JSON, a shell script, or a file with no extension, as the tool would read its code as prose.
+- [Issues of lovaizu/repofiles](https://github.com/lovaizu/repofiles/issues): where you ask for help when a step of this README fails for you or a check stops a text that it shouldn't stop. Report a bug there too.
 
-- `english` checks English by [Vale](https://vale.sh) with the [Google developer documentation style](https://developers.google.com/style). Vale reads the title of the front matter as a heading too, by [`textlint/title-line.mjs`](textlint/title-line.mjs).
-- `japanese` checks Japanese by [textlint](https://textlint.org), with these rules:
-  - [`textlint-rule-preset-ja-technical-writing`](https://github.com/textlint-ja/textlint-rule-preset-ja-technical-writing)
-  - [`@textlint-ja/textlint-rule-preset-ai-writing`](https://github.com/textlint-ja/textlint-rule-preset-ai-writing)
-  - [`@textlint-ja/textlint-rule-no-synonyms`](https://github.com/textlint-ja/textlint-rule-no-synonyms), which finds two spellings of the same word in one text, such as サーバー and サーバ, by the [synonym dictionary of Sudachi](https://github.com/WorksApplications/SudachiDict/blob/develop/docs/synonyms.md)
-  - [`textlint-rule-ja-hiragana-keishikimeishi`](https://github.com/lostandfound/textlint-rule-ja-hiragana-keishikimeishi), [`textlint-rule-ja-hiragana-hojodoushi`](https://github.com/lostandfound/textlint-rule-ja-hiragana-hojodoushi) and [`textlint-rule-ja-hiragana-fukushi`](https://github.com/lostandfound/textlint-rule-ja-hiragana-fukushi)
-  - [`textlint-rule-ja-space-between-half-and-full-width`](https://github.com/textlint-ja/textlint-rule-preset-ja-spacing/tree/master/packages/textlint-rule-ja-space-between-half-and-full-width), with `space: never` and `lintStyledNode: true`, so that it reads a heading, a link, a table, emphasis and a quote as it reads a paragraph
-  - `ja-no-unneeded-comma` of [`textlint/unneeded-comma.mjs`](textlint/unneeded-comma.mjs), which finds a comma `、` right after a particle, such as `は`, `を` or `ので`, as such a comma marks no break
-  - [`textlint-rule-prh`](https://github.com/textlint-rule/textlint-rule-prh), when the repository names its dictionary
-  - The filters [`textlint-filter-rule-allowlist`](https://github.com/textlint/textlint-filter-rule-allowlist) and [`textlint-filter-rule-comments`](https://github.com/textlint/textlint-filter-rule-comments)
-  - The plugin of [`textlint/front-matter-title.mjs`](textlint/front-matter-title.mjs), which gives each rule the title of the front matter as a heading
-- `links` finds a link that leads nowhere, by [lychee](https://lychee.cli.rs): a path to a file that the repository doesn't hold, and an anchor that no heading of the file gives. Before a commit and on a push, it reads only the links within the repository, so that a site outside the repository never stops a commit, and the result depends on the repository alone.
+## License
 
-Each day, the workflow Daily checks all the links of the files of `links`, as the `lychee.toml` of the repository says, with the token of the workflow, so that GitHub answers more of the requests. On a finding, the run fails, and its log lists each link with its file and line. A failed run is the report, as GitHub emails it to the user who created the workflow, last changed its `cron`, or turned it back on, when that user's [notification settings](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs) send the failures of GitHub Actions.
-
-The Claude Code hook gives the title, body and comment of each `gh issue` and `gh pr` command to the checks of the languages before the command runs, with the title as a heading, as GitHub shows it, and stops the command on a finding that stops the text.
-
-The hook checks each text with `english` or `japanese`, by the main language of the text outside code blocks and inline code. It weighs the count of Japanese characters against the count of English words. So an English text gets `english`, and a Japanese text gets `japanese`, whichever repository the command posts it to, unless the repository names the language of its file, as [Settings of a repository](#settings-of-a-repository) says. An English text with Japanese only in code or in a few quoted words gets `english`, and a Japanese text with English terms, such as README or `setup.sh`, gets `japanese`.
-
-The hook passes at once a command that holds no `gh issue` or `gh pr`, as such a command posts no text. When the checks can't run, it stops the command with their error output.
+[MIT](LICENSE)
 
 ## Release a version
 
-A version is a tag of this repository. Merge the changes to `main` with the tests passing, then tag that commit by [Semantic Versioning](https://semver.org), and push the tag:
+A version is a tag of this repository, which its maintainers make. Merge the changes to `main` with the tests passing, then tag that commit by [Semantic Versioning](https://semver.org), and push the tag:
 
 ```sh
 git tag v0.2.1 origin/main
 git push origin v0.2.1
 ```
 
-This repository checks its own texts with the files that `setup.sh` puts at a released tag, as each other repository does. So [update it](#set-up-or-update-a-repository) to the new tag too. The workflow Tests tests the working tree of the checks apart from that.
+This repository checks its own texts with the files that `setup.sh` puts at a released tag, as each other repository does. So [update it](#update-a-repository) to the new tag too. The workflow Tests tests the working tree of the checks apart from that.
 
 After a change of a tool in `mise.toml`, run `mise lock --platform linux-x64,linux-arm64,macos-arm64,macos-x64`, so that each platform has its sha256 in `mise.lock`.
