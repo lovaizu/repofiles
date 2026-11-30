@@ -16,7 +16,7 @@
                   "A Japanese text with no such space, such as the texts of this repository, gets no new finding.",
                   "A space between a half-width and a full-width character gets one finding, not two."
                 ],
-                "stage": "enough"
+                "stage": "inspected"
               }
             ]
           },
