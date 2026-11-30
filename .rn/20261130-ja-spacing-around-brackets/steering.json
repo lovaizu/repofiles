@@ -15,7 +15,8 @@
                   "Each of the 5 spaces of the example of Issue #39 in a paragraph gets a finding that stops the commit.",
                   "A Japanese text with no such space, such as the texts of this repository, gets no new finding.",
                   "A space between a half-width and a full-width character gets one finding, not two."
-                ]
+                ],
+                "stage": "trying"
               }
             ]
           },
