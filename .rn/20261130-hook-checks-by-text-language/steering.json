@@ -14,7 +14,7 @@
               "An English text with Japanese only in code or in a few quoted words, such as Issue #39, gets the English checks.",
               "A Japanese text with English terms, such as README or setup.sh, gets the Japanese checks."
             ],
-            "stage": "trying"
+            "stage": "enough"
           }
         ]
       },
