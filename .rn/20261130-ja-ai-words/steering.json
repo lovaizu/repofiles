@@ -1,6 +1,6 @@
 {
   "ost": {
-    "outcome": "A writer in any repository that uses repofiles commits a Japanese or an English text, and the checks find each word and phrase that AI agents often write in that language, so that the writer rethinks it for the reader (Issue #38, and English as the user chose).",
+    "outcome": "A writer in any repository that uses repofiles commits a Japanese or an English text, and the checks find each word and phrase, and each shape, that AI agents often give a text in that language, so that the writer rethinks it for the reader (Issue #38, and English as the user chose).",
     "opportunities": [
       {
         "opportunity": "A word that AI agents often write in Japanese, such as 効く, 検査 or 土台, stays in a Japanese text, as the checks find the shapes of AI writing but not its words.",
@@ -21,7 +21,6 @@
         "solutions": [
           {
             "solution": "The checks of English run the rules of words of the Vale style ai-tells (tbhb/vale-ai-tells) v1.37.0, OverusedVocabulary, OverusedVocabularyVerbs, AICompoundPhrases and AIAdjectiveNounPairs, alongside the Google style, and no other rule of it.",
-            "target": true,
             "assumptions": [
               "An English file with words such as delve, leverage, rich tapestry and seamless integration gets a finding for each that stops the commit.",
               "An English text of this repository and each pass case of the tests gets no new finding that stops it.",
@@ -35,16 +34,26 @@
         "opportunity": "An English text keeps the shapes that AI agents often give a text, such as the form of a list, bold headings and colons, as the checks find those shapes only in Japanese.",
         "solutions": [
           {
-            "solution": "The user decides whether to keep this need in an issue for later work or to leave English with the checks of words alone; the orchestrator recommended an issue.",
+            "solution": "The checks of English run no-ai-list-formatting and no-ai-emphasis-patterns of @textlint-ja/textlint-rule-preset-ai-writing 1.7.2 by textlint, and the rules AnnouncementHeadings, MarketingHeadings, WrapUpHeadings, ListIntroductions, StructureAnnouncements, ConclusionMarkers, PromotionalPuffery, UrgencyInflation and AbsoluteAssertions of ai-tells by Vale.",
+            "target": true,
             "assumptions": [
-              "The user wants the checks of English and Japanese to find the same kinds of AI writing."
+              "An English file with a list item such as - **X**: ..., bold in a heading, an emoji with bold, a heading such as In Conclusion, or an opener such as Here's what you need to know gets a finding that stops the commit.",
+              "The English texts of the lovaizu repositories get no false finding: only the 6 list items of ccpm with a bold label, which are the shape the rule is for.",
+              "The Japanese checks find what they found before with ai-writing 1.7.2."
             ]
           }
         ]
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "005",
+      "task": "Make the checks of English run no-ai-list-formatting and no-ai-emphasis-patterns of ai-writing by textlint, with ai-writing at 1.7.2 for both languages, and the nine rules of ai-tells on headings, openers, endings and hype by Vale, list them in What the checks check of the README, and add test cases that their shapes fail.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
     "The work closes Issue #38, with its State when done as the goal.",
@@ -63,7 +72,13 @@
     "ai-tells comes in by mise with a pinned version and checksum, as the Google style does, not by vale sync.",
     "Only its four rules of words run, OverusedVocabulary, OverusedVocabularyVerbs, AICompoundPhrases and AIAdjectiveNounPairs, as its other rules on metaphor and structure give many false findings and the user asked for the words; OverusedVocabularyVerbs is a word list like the other three and alone finds a verb such as leverage, which the user was shown as an example, as the generator found.",
     "The README names the rules of ai-tells that don't run by what they look at as a whole, such as metaphor, puffery, punctuation and the shape of a sentence, not by metaphor and the shape of a sentence alone, as the evaluator found that they look at more.",
-    "The user's way to check holds for English as for Japanese: an English file in a repository with delve, leverages, rich tapestry and seamless integration gets a finding for each that stops the commit, which the evaluator and the orchestrator saw; the user needs no try of their own. Vale reads no file outside the repository, as on main, which is outside this work."
+    "The user's way to check holds for English as for Japanese: an English file in a repository with delve, leverages, rich tapestry and seamless integration gets a finding for each that stops the commit, which the evaluator and the orchestrator saw; the user needs no try of their own. Vale reads no file outside the repository, as on main, which is outside this work.",
+    "The checks of English find the shapes of AI writing too, in this pull request, as the user chose after the research showed that most shapes of the Japanese ai-writing have an English counterpart with few false findings.",
+    "English runs no-ai-list-formatting and no-ai-emphasis-patterns of the Japanese preset ai-writing by textlint, as they match Markdown alone and no English rule finds those shapes; its other three rules don't run on English, as they read Japanese alone.",
+    "ai-writing goes up from 1.7.0 to 1.7.2 for both languages, as 1.7.0 takes the marker of a nested list after a bold sentence for a separator and gave 6 false findings in ccpm, which 1.7.2 fixes (PR #44 of the preset).",
+    "English runs the nine rules of ai-tells on headings, openers, endings and hype that gave no false finding on the English Markdown of the lovaizu repositories: AnnouncementHeadings, MarketingHeadings, WrapUpHeadings, ListIntroductions, StructureAnnouncements, ConclusionMarkers, PromotionalPuffery, UrgencyInflation and AbsoluteAssertions.",
+    "ColonUsage, LabelAndExplain, ExplainerHeadings, SemicolonUsage, SequencingMarkers, ContrastiveFormulas and EmDashUsage of ai-tells don't run, as each gave false findings on human text or disagrees with the Google style.",
+    "A colon before a block and a bold label such as **Note:** get no check in English, as both are usual English and the Google style asks for Note:."
   ],
   "rn": "0.14.0"
 }
