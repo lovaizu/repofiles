@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Write in README.md how the Claude Code hook picks the check of each text by its main language outside code, and drop the args of the job claude-code from Settings of a repository.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    }
+  ]
+}

@@ -24,14 +24,8 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Write in README.md how the Claude Code hook picks the check of each text by its main language outside code, and drop the args of the job claude-code from Settings of a repository.",
-      "kind": "readme",
-      "refactor": "refactor-doc"
-    },
-    {
       "id": "002",
-      "task": "Make claude.sh pick english or japanese for each text by its main language outside code, the count of Japanese characters against the count of English words, and stop reading args.",
+      "task": "Make claude.sh pick english or japanese for each text by its main language outside code, the count of Japanese characters against the count of English words, and stop reading args; then drop the TODO: marks of README.md that it makes true, and the args of the comment of claude-code.yml.",
       "kind": "code",
       "refactor": "refactor-code"
     },
@@ -47,7 +41,8 @@
     "The work closes Issue #40, with its State when done as the goal.",
     "The hook picks the check by the language of the text itself, as LanguageTool and franc pick a language from the text, not by the settings of the target repository or a table of targets.",
     "The hook no longer reads args of the job claude-code: it picks english or japanese for each text, apart from the args and skip of the jobs.",
-    "A mixed text gets the check of its main language: outside code blocks and inline code, the count of Japanese characters against the count of English words."
+    "A mixed text gets the check of its main language: outside code blocks and inline code, the count of Japanese characters against the count of English words.",
+    "The README of this work changes only what the hook of Issue #40 changes: the gaps of the whole README that the first evaluation found, such as a License section, a How it works section, and the order of its sections, aren't needs of Issue #40, so they stay out."
   ],
   "rn": "0.13.0"
 }

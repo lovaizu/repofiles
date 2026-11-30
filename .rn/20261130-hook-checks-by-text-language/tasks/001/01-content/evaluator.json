@@ -1,0 +1,45 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "The files that lovaizu repositories share, as dotfiles are for a home directory. With them, each repository runs the same checks of its prose before each commit, in CI, and before Claude Code posts an Issue or a pull request. The checks stop text that falls short, so that the writer rethinks it for its reader."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N2",
+   "good_when": "A writer learns, before setting up, what the checks and the hook leave alone that they would count on them for: for example, a text that the hook can't read before the command runs, a command other than gh issue and gh pr that posts text, a language other than English and Japanese, and a text that mixes both languages, which gets only the check of its main language."
+  },
+  {
+   "condition": "N4",
+   "good_when": "A reader sees in the README that the files are under the MIT License, and follows a link to its full text, so they know they may copy the files into their own repository."
+  },
+  {
+   "condition": "N5",
+   "good_when": "A reader learns what each check and the Claude Code hook check, including how the hook picks english or japanese for a text, before they read how to change the settings of the checks, so that Settings of a repository no longer sends them ahead to a later section to know what its settings do and don't reach."
+  },
+  {
+   "condition": "N6",
+   "good_when": "A writer sees a real run of the hook on a gh issue or gh pr command, such as an English Issue posted from another repository to lovaizu/repofiles, with what the hook prints: the English findings that stop it, and no finding of a Japanese rule, so they see that only real findings of the text's own language stop them."
+  },
+  {
+   "condition": "N7",
+   "good_when": "A reader finds, in a section on how it works, the one way the files bring each repository to the same checks of its prose, stated first in their words, with the commit, CI, and hook checks explained from it."
+  },
+  {
+   "condition": "N8",
+   "good_when": "In How it works, a writer finds each doubt that brings them answered by the part that answers it, such as why a Japanese rule no longer stops an English Issue posted to any repository (the hook picks the check by the main language of each text, outside code), and why the files never overwrite their own settings (setup.sh writes only the files it put)."
+  },
+  {
+   "condition": "N9",
+   "good_when": "A reader with nothing set up gets this repository by a command they can copy, checks out the current release rather than v0.2.0, which lacks what the README now describes, and sees by one step that the checks and the hook run in their repository, such as a commit or a gh issue command that the checks stop."
+  },
+  {
+   "condition": "N10",
+   "good_when": "A reader finds where to ask for help or report a problem with the files, such as the Issues of lovaizu/repofiles, beside the links to the docs of Vale, textlint, and lychee."
+  }
+ ]
+}
