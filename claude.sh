@@ -2,29 +2,22 @@
 # The Claude Code hook, which lefthook runs as the job claude-code before
 # each `gh issue` and `gh pr` command, with the input of Claude Code on
 # stdin. It gives the title, body and comment of the command, which never
-# go into a commit, to prose.sh of each job that checks them, and denies the
-# command when a check fails. A text that the hook can't read before the
-# command runs fails too, as the checks never pass what they didn't check.
+# go into a commit, to prose.sh with the check of the language of each
+# text, english or japanese, and denies the command when a check fails. A
+# text that the hook can't read before the command runs fails too, as the
+# checks never pass what they didn't check.
 set -uo pipefail
 here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+root="$here"
+. "$here/lib/paths.sh"
 input="$(cat)"
 "$here/install.sh" >&2 || exit 1
-eval "$(MISE_LOCKED=1 MISE_TRUSTED_CONFIG_PATHS="$here/mise.toml" mise -C "$here" env -s bash)"
+eval "$(mise -C "$here" env -s bash)"
 
 # A command that shfmt can't read holds texts that the hook can't find.
 if ! texts="$(jq -r '.tool_input.command // empty' <<<"$input" | shfmt --to-json 2>/dev/null | jq -c -f "$here/lib/command-texts.jq")"; then
   jq -n '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "The command didn'"'"'t run: the hook couldn'"'"'t read it as Bash, so it couldn'"'"'t check the texts that it would keep on GitHub. Write it as plain Bash, with each text in the command or in a file that exists before it runs."}}'
   exit 0
-fi
-# The jobs that check the texts: those that the repository names in args of
-# the job claude-code in its lefthook-repo.yml, as only it knows the
-# languages of its Issues and pull requests, or else each job that is on but
-# links. GitHub reads a relative link of a text from the page of the text,
-# not from the copy that the hook checks.
-if [ "$#" -gt 0 ]; then
-  jobs=("$@")
-else
-  mapfile -t jobs < <(lefthook dump --format json | jq -r '.["pre-commit"].jobs // [] | .[] | select(.script == "prose.sh" and .skip != true and .name != "links") | .name')
 fi
 cwd="$(jq -r '.cwd // empty' <<<"$input")"
 # prose.sh reads the settings from the directory of a file up to the root,
@@ -54,12 +47,28 @@ while IFS= read -r item; do
   whats+=("$what")
 done < <(jq -c '.[]' <<<"$texts")
 
+# Each text gets the check of its main language, by textlint/language.mjs,
+# whichever repository the command posts it to, as the language of a
+# repository needn't be that of its Issues and pull requests. The settings of
+# the jobs, such as skip, are for the files of the repository. GitHub reads a
+# relative link of a text from the page of the text, not from the copy that
+# the hook checks, so no text gets the links check.
+languages=()
+if [ "${#files[@]}" -gt 0 ]; then
+  if out="$(node "$here/textlint/language.mjs" "$textlint_dir/node_modules" "${files[@]}" 2>&1)"; then
+    mapfile -t languages <<<"$out"
+  else
+    reason+="The hook couldn't find the language of the texts, so it didn't check them. Node printed this. Fix: run $here/install.sh again, and if the hook still fails, report it with this message in an issue of $issues."$'\n'"$out"$'\n\n'
+  fi
+fi
 # prose.sh runs with the bash on PATH, as the pre-commit jobs run it with
 # runner: bash. Its shebang would pick /bin/bash, which on macOS is bash
 # 3.2, with no mapfile.
-for job in "${jobs[@]}"; do
-  [ "${#files[@]}" -gt 0 ] || break
-  out="$(bash "$here/prose.sh" "$job" "${files[@]}" 2>&1)" && continue
+for language in english japanese; do
+  picked=()
+  for i in "${!languages[@]}"; do [ "${languages[$i]}" != "$language" ] || picked+=("${files[$i]}"); done
+  [ "${#picked[@]}" -gt 0 ] || continue
+  out="$(bash "$here/prose.sh" "$language" "${picked[@]}" 2>&1)" && continue
   for i in "${!files[@]}"; do out="${out//"${files[$i]}"/"${whats[$i]}"}"; done
   reason+="$out"$'\n\n'
 done

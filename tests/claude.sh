@@ -111,17 +111,10 @@ chmod +x "$dir/bin/bash"
 PATH="$dir/bin:$PATH" expect "gh pr create --title 'Add it' --body 'Use a tool, e.g. Vale.'" "Google.Latin (error)"
 grep -q "prose.sh english " "$dir/bash.log" || { echo "Failed: the hook should run prose.sh with the bash on PATH, but that bash ran only:"; cat "$dir/bash.log"; failed=1; }
 
-# A repository names the jobs that check the texts, and the hook runs only
-# those: textlint would stop the length of the English sentence, and the
-# Japanese one.
-printf 'claude-code:\n  jobs:\n    - name: claude-code\n      args: english\n' >lefthook-repo.yml
-expect "gh pr create --title 'Add it' --body \"\$(cat <<'EOF'
-This body runs well past the length that a Japanese sentence may have, as an English sentence often does, and only Vale checks it.
-
-この設定はすべてのファイルに効きます。この設定はルートに置くものである。
-EOF
-)\""
-rm lefthook-repo.yml
+# TODO: the cases of the language of each text, each checked by the check
+# of its language alone: an English text, a Japanese text, an English text
+# with Japanese in code or in a few quoted words, and a Japanese text with
+# English terms.
 
 # A newer tag that setup.sh puts changes the version that the hook runs.
 # lefthook fetches it first, and the hook still prints only its JSON.

@@ -9,6 +9,16 @@
       "next": "refactorer",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make claude.sh pick english or japanese for each text by its main language outside code, the count of Japanese characters against the count of English words, and stop reading args; then drop the TODO: marks of README.md that it makes true, and the args of the comment of claude-code.yml.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
     }
   ]
 }

@@ -18,22 +18,47 @@
         ]
       },
       {
-        "opportunity": "A user whose text the hook judges as the wrong language can set the language for it, such as by a file path."
+        "opportunity": "A user whose text the hook judges as the wrong language can set the language for it, such as by a file path.",
+        "solutions": [
+          {
+            "solution": "A repository names, in args of the job claude-code in its lefthook-repo.yml, glob=language pairs, such as docs/ja/**=japanese; the hook checks a --body-file text whose path matches a glob with that language, apart from its main language.",
+            "assumptions": [
+              "A --body-file text whose path the repository names gets the check of the language it names, though its main language is the other one."
+            ]
+          }
+        ]
+      },
+      {
+        "opportunity": "A newcomer sets up a repository by the README with no step missing or out of date.",
+        "solutions": [
+          {
+            "solution": "The README gives the clone command and the newest tag in its steps, says its license and where to ask for help, and puts Settings of a repository after What the checks check, which it points to.",
+            "assumptions": [
+              "A newcomer who follows the README from a fresh clone sets up a repository at the newest tag."
+            ]
+          }
+        ]
       }
     ]
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Make claude.sh pick english or japanese for each text by its main language outside code, the count of Japanese characters against the count of English words, and stop reading args; then drop the TODO: marks of README.md that it makes true, and the args of the comment of claude-code.yml.",
+      "id": "003",
+      "task": "Add cases to tests/claude.sh: an English text, a Japanese text, an English text with Japanese in code or a few quoted words, and a Japanese text with English terms, each checked by the check of its language alone; and the denial when the hook cannot find the language of the texts.",
+      "kind": "test-implementation",
+      "refactor": "refactor-code"
+    },
+    {
+      "id": "004",
+      "task": "Let a repository name glob=language pairs in args of the job claude-code in its lefthook-repo.yml, so that the hook checks a --body-file text whose path matches with that language; say it in README.md and claude-code.yml, and test it in tests/claude.sh.",
       "kind": "code",
       "refactor": "refactor-code"
     },
     {
-      "id": "003",
-      "task": "Add cases to tests/claude.sh: an English text, a Japanese text, an English text with Japanese in code or a few quoted words, and a Japanese text with English terms, each checked by the check of its language alone.",
-      "kind": "test-implementation",
-      "refactor": "refactor-code"
+      "id": "005",
+      "task": "Fix the gaps of README.md that a newcomer meets: the clone command and the newest tag in the steps, a License section, where to ask for help, and Settings of a repository after What the checks check.",
+      "kind": "readme",
+      "refactor": "refactor-doc"
     }
   ],
   "decisions": [
@@ -42,7 +67,8 @@
     "The hook picks the check by the language of the text itself, as LanguageTool and franc pick a language from the text, not by the settings of the target repository or a table of targets.",
     "The hook no longer reads args of the job claude-code: it picks english or japanese for each text, apart from the args and skip of the jobs.",
     "A mixed text gets the check of its main language: outside code blocks and inline code, the count of Japanese characters against the count of English words.",
-    "The README of this work changes only what the hook of Issue #40 changes: the gaps of the whole README that the first evaluation found, such as a License section, a How it works section, and the order of its sections, aren't needs of Issue #40, so they stay out."
+    "The user wants a setting that names the language of a text by its file path, as a remedy for a wrong pick, in this work.",
+    "The user wants the gaps of the README that a reader meets fixed in this work: the clone command, the stale tag v0.2.0, the License section, where to ask for help, and the order of Settings of a repository and What the checks check."
   ],
   "rn": "0.13.0"
 }
