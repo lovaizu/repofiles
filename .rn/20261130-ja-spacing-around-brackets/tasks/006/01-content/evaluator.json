@@ -1,0 +1,58 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// The textlint rule ja-no-space-around-brackets, which finds a space next",
+        "// to a full-width character around a bracket in all the text of a file, in",
+        "// any part of it, such as a paragraph, a list item, a heading, the text of",
+        "// ja-no-space-around-parentheses of textlint-rule-preset-ja-spacing reads",
+        "// only the plain text of a paragraph and a list item, so the checks turn",
+        "// it off, and each space gets one finding of this rule. Issue #39 holds the"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "// check.mjs loads the rule with the modules of textlint: the default",
+        "// export takes the function require of those modules, and returns the rule.",
+        "  - `ja-no-space-around-brackets` of [`textlint/no-space-around-brackets.mjs`](textlint/no-space-around-brackets.mjs), which finds a space next to a full-width character around a bracket in any part of the text, such as a paragraph, a heading, the text of a link, a table, a quote, emphasis, and strikethrough: `（）［］「」『』【】〈〉《》“”` and the half-width `()[]`, such as `# 設定は （ファイル） に書く` and `設定は (ファイル) に書く`. A space between `“`, `”`, or a half-width bracket and a half-width character, as in `Use the (default) value [1].`, gets no finding. In the title of the front matter, it finds such a space around code and a link too, such as ``title: 先に `setup.sh` を流す``"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "# - 45: the plain text of a paragraph.",
+        "# - 47: strikethrough.",
+        "# - 49, 51, 53 and 55: the brackets 【】, 〈〉, 《》 and “”.",
+        "# - 57: a half-width () with a full-width character on the other side.",
+        "# - 59: a space between code and a full-width bracket, which gets one",
+        "# A space between a half-width bracket, or “ and ”, and a half-width",
+        "# Each space of the example of Issue #39 in a paragraph gets one"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "run_in \"$here/cases/japanese\" japanese fail-japanese-spacing-around.md",
+        "run_in \"$here/cases/japanese\" japanese fail-japanese-spacing-brackets.md"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "  \"- Line 3, ja-no-space-around-brackets (error): かっこの外側、内側ともにスペースを入れません。\" \\",
+        "  \"- Line 5, ja-spacing/ja-space-around-code (error): インラインコードの後にスペースを入れません。\" \\",
+        "  \"- Line 59, ja-spacing/ja-space-around-code (error): インラインコードの前にスペースを入れません。\" \\",
+        "  \"- Line 59, ja-no-space-around-brackets (error): $brackets_message\""
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N3",
+      "good_when": "A writer who puts a space next to a full-width character around a bracket in the alt text of an image, such as ![画像は 「ファイル」 に書く](x.png), gets the finding that the same text gets as the text of a link, as the README says the rule reads any part of the text; or, where the alt text is left out on purpose, the README and the opening of the rule say so, so that the writer and the maintainer know that part isn't read."
+    }
+  ]
+}

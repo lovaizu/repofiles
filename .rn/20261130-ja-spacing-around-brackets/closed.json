@@ -1,0 +1,72 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Run textlint-rule-preset-ja-spacing 3.1.0 in the checks of Japanese, with its copy of ja-space-between-half-and-full-width off, list it in What the checks check of the README, and put the rule of repofiles for the places the preset doesn't read in place, with its test case, each part that a later task makes marked TODO.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make the rule of repofiles find a space next to a full-width character around a bracket in a heading, the text of a link and a cell of a table.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Make the rule of repofiles find a space next to a full-width character around a bracket, code and a link in the title of the front matter.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make the rule of repofiles find a space next to a full-width character around a bracket in a quote, which the preset skips, with a test case, and make the item of the preset in the README say what it finds: around a bracket in a paragraph and a list item, around code and a link wherever they stand, and its other rules by their defaults, such as ja-no-space-around-slash.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Make the rule of repofiles find a space next to a full-width character around a bracket inside emphasis and strong in a paragraph and a list item, which the preset skips, with a test case, and make the README say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Make the rule of repofiles read all the text of a file in any part and find a space around each bracket of the decisions, turn off ja-no-space-around-parentheses of the preset, and make the tests and the README say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Make front-matter-title.mjs give the checks a title of the front matter on more than one line, as one text per line at its place in the file, so that ja-no-space-around-brackets and each other check, Vale by title-line.mjs included, read it, with test cases, and make the README and the description of the pull request say so.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "closed": "canceled"
+    }
+  ]
+}

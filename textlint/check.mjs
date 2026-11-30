@@ -23,7 +23,10 @@ const { createLinter } = require("textlint");
 // The rules of the checks, by their keys in the settings, with the file of
 // each. textlint finds a rule only in node_modules, so the checks load
 // these themselves, with the options of the settings.
-const own = { "ja-no-unneeded-comma": "./unneeded-comma.mjs" };
+const own = {
+  "ja-no-unneeded-comma": "./unneeded-comma.mjs",
+  "ja-no-space-around-brackets": "./no-space-around-brackets.mjs",
+};
 // The plugins that textlint always has, with the Markdown plugin in
 // front-matter-title.mjs, which reads the title of the front matter too.
 const frontMatterTitle = (await import(new URL("./front-matter-title.mjs", import.meta.url))).default;

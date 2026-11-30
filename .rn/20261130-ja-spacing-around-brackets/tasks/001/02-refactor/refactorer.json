@@ -1,0 +1,7 @@
+{
+  "result": "made",
+  "files": [
+    "tests/run.sh",
+    "textlint/check.mjs"
+  ]
+}

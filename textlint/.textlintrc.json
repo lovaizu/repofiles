@@ -5,12 +5,17 @@
   },
   "rules": {
     "preset-ja-technical-writing": true,
+    "preset-ja-spacing": {
+      "ja-no-space-around-parentheses": false,
+      "ja-space-between-half-and-full-width": false
+    },
     "@textlint-ja/preset-ai-writing": true,
     "@textlint-ja/no-synonyms": true,
     "ja-hiragana-keishikimeishi": true,
     "ja-hiragana-hojodoushi": true,
     "ja-hiragana-fukushi": true,
     "ja-no-unneeded-comma": true,
+    "ja-no-space-around-brackets": true,
     "prh": false,
     "ja-space-between-half-and-full-width": {
       "space": "never",

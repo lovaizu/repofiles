@@ -1,0 +1,63 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// The textlint rule ja-no-space-around-brackets, which finds a space next",
+        "// to a full-width character around a bracket, code and a link in the places",
+        "// that textlint-rule-preset-ja-spacing doesn't read. The preset finds such",
+        "// a space in a paragraph and a list item, so the rule reads only the other"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "// check.mjs loads the rule with the modules of textlint: the default",
+        "// export takes the function require of those modules, and returns the rule.",
+        "const own = { \"ja-no-unneeded-comma\": \"./unneeded-comma.mjs\", \"ja-no-space-around-brackets\": \"./no-space-around-brackets.mjs\" };"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "    \"preset-ja-spacing\": {",
+        "      \"ja-space-between-half-and-full-width\": false",
+        "  - [`textlint-rule-preset-ja-spacing`](https://github.com/textlint-ja/textlint-rule-preset-ja-spacing), which finds a space next to a full-width character around a bracket, code, and a link in a paragraph and a list item, such as `設定は （ファイル） に書く`, with its copy of `ja-space-between-half-and-full-width` off, as the checks run that rule with the options of its own item"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "# Each of the 5 spaces of the example of Issue #39, around the brackets,",
+        "# after the code and around the link of a paragraph, gets one finding of",
+        "# Each space of the case of ja-space-between-half-and-full-width gets a",
+        "# finding of its own, in the heading, the link, the table and the",
+        "# paragraph, and no other, as the copy of the rule in"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "run_in \"$here/cases/japanese\" japanese fail-japanese-spacing-around.md",
+        "  out=\"$(cd \"$dir\" && \"$here/../prose.sh\" \"$@\" 2>&1)\""
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "# Fails run $1 unless the findings of the last run, the lines that start",
+        "# with \"- Line\", are the lines after $1, in their order.",
+        "  \"- Line 7, ja-spacing/ja-space-around-link (error): リンクの後にスペースを入れません。\""
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "    \"textlint-rule-preset-ja-spacing\": \"3.1.0\",",
+        "      \"resolved\": \"https://registry.npmjs.org/textlint-rule-preset-ja-spacing/-/textlint-rule-preset-ja-spacing-3.1.0.tgz\","
+      ]
+    }
+  ],
+  "more": []
+}

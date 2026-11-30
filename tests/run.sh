@@ -57,6 +57,15 @@ finding() {
   awk -v heading="$1 on $2:" '$0 == heading { on = 1; next } on && /^$/ { exit } on' <<<"$out" | grep -qF -- "$3" ||
     { echo "Failed: $2 should get $3 of $1, but the check printed:"; echo "$out"; failed=1; }
 }
+# Fails run $1 unless the findings of the last run, the lines that start
+# with "- Line", are the lines after $1, in their order.
+findings() {
+  local name="$1" got wanted
+  shift
+  got="$(grep -E '^- Line ' <<<"$out")"
+  wanted="$(printf '%s\n' "$@")"
+  [ "$got" = "$wanted" ] || { echo "Failed: $name should get the findings:"; echo "$wanted"; echo "but the check printed:"; echo "$out"; failed=1; }
+}
 
 # The report says what the checks are for, before the findings and after.
 run_in "$here/cases/english" english fail-english.md
@@ -152,11 +161,158 @@ for line in 4 7; do
   finding textlint fail-japanese-comma-breaks.md "Line $line, ja-no-unneeded-comma (error)"
 done
 
-# Each part of the case of ja-space-between-half-and-full-width gets a
-# finding of its own: the heading, the link and the table.
+# Each space of the case of ja-space-between-half-and-full-width gets a
+# finding of its own, in the heading, the link, the table and the
+# paragraph, and no other, as the copy of the rule in
+# textlint-rule-preset-ja-spacing is off.
+half_full_message="原則として、全角文字と半角文字の間にスペースを入れません。"
 run_in "$here/cases/japanese" japanese fail-japanese-spacing.md
-for line in 3 5 9; do
-  finding textlint fail-japanese-spacing.md "Line $line, ja-space-between-half-and-full-width (error)"
+findings "fail-japanese-spacing.md" \
+  "- Line 3, ja-space-between-half-and-full-width (error): $half_full_message" \
+  "- Line 5, ja-space-between-half-and-full-width (error): $half_full_message" \
+  "- Line 5, ja-space-between-half-and-full-width (error): $half_full_message" \
+  "- Line 9, ja-space-between-half-and-full-width (error): $half_full_message" \
+  "- Line 9, ja-space-between-half-and-full-width (error): $half_full_message" \
+  "- Line 11, ja-space-between-half-and-full-width (error): $half_full_message" \
+  "- Line 11, ja-space-between-half-and-full-width (error): $half_full_message"
+
+# Each of the 5 spaces of the example of Issue #39 in a paragraph gets one
+# finding: those around the brackets of ja-no-space-around-brackets, as
+# ja-no-space-around-parentheses of textlint-rule-preset-ja-spacing is off,
+# and those around the code and the link of the preset.
+run_in "$here/cases/japanese" japanese fail-japanese-spacing-around.md
+findings "fail-japanese-spacing-around.md" \
+  "- Line 3, ja-no-space-around-brackets (error): かっこの外側、内側ともにスペースを入れません。" \
+  "- Line 3, ja-no-space-around-brackets (error): かっこの外側、内側ともにスペースを入れません。" \
+  "- Line 5, ja-spacing/ja-space-around-code (error): インラインコードの後にスペースを入れません。" \
+  "- Line 7, ja-spacing/ja-space-around-link (error): リンクの前にスペースを入れません。" \
+  "- Line 7, ja-spacing/ja-space-around-link (error): リンクの後にスペースを入れません。"
+# Each space next to a full-width character around a bracket gets one
+# finding of ja-no-space-around-brackets in any part of the text, by the
+# line of its case:
+# - 3: a heading, with a space next to a full-width bracket.
+# - 5: the text of a link.
+# - 9: a cell of a table.
+# - 11: a space between a half-width bracket and a full-width character.
+# - 13: a full-width space.
+# - 15: emphasis in a heading.
+# - 19: strong in a cell of a table.
+# - 21: the text of a reference link.
+# - 23: a link in a heading, whose space gets one finding, not two.
+# - 25: a space between a half-width word and a full-width bracket, which
+#   gets one finding, not a second of ja-space-between-half-and-full-width.
+# - 27: a space just outside emphasis in a heading.
+# - 31: a space just outside strong in a cell of a table.
+# - 33: a paragraph in a quote.
+# - 35: a list item in a quote.
+# - 37: the text of a link in a quote, whose space gets one finding, not
+#   two.
+# - 39: emphasis in a paragraph.
+# - 41: strong in a list item.
+# - 43: a space just outside emphasis in a paragraph.
+# - 45: the plain text of a paragraph.
+# - 47: strikethrough.
+# - 49, 51, 53 and 55: the brackets 【】, 〈〉, 《》 and “”.
+# - 57: a half-width () with a full-width character on the other side.
+# - 59: a space between code and a full-width bracket, which gets one
+#   finding of the rule, while the space before the code gets the finding
+#   of the preset.
+# - 61 and 63: the alt text of an image, inline and by reference.
+# - 65: a half-width [] inside the alt text of an image.
+# A space between a half-width bracket, or “ and ”, and a half-width
+# character, in a quote, emphasis and the alt text of an image too, and the
+# space after > at the start of a line of a quote, get none, as
+# pass-japanese-spacing-brackets.md shows.
+brackets_message="かっこの外側、内側ともにスペースを入れません。"
+run_in "$here/cases/japanese" japanese fail-japanese-spacing-brackets.md
+findings "fail-japanese-spacing-brackets.md" \
+  "- Line 3, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 3, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 5, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 5, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 9, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 9, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 11, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 11, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 13, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 13, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 15, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 15, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 19, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 19, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 21, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 21, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 23, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 25, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 27, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 27, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 31, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 31, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 33, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 33, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 35, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 35, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 37, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 37, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 39, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 39, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 41, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 41, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 43, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 43, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 45, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 45, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 47, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 47, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 49, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 49, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 51, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 51, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 53, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 53, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 55, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 55, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 57, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 57, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 59, ja-spacing/ja-space-around-code (error): インラインコードの前にスペースを入れません。" \
+  "- Line 59, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 61, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 61, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 63, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 63, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 65, ja-no-space-around-brackets (error): $brackets_message" \
+  "- Line 65, ja-no-space-around-brackets (error): $brackets_message"
+# Each space of the example of Issue #39 in the title of the front matter,
+# around the brackets, the code and the link, quoted or not, gets one
+# finding of ja-no-space-around-brackets, at the line of the title, with
+# the message that the preset gives the same space in a paragraph.
+mkdir -p "$tmp/title-spacing"
+issue_title='設定は （ファイル） に書く、先に `setup.sh` を流す、詳しくは [README](README.md) を読む'
+for title in "$issue_title" "'$issue_title'" "\"$issue_title\""; do
+  printf -- '---\nlayout: post\ntitle: %s\n---\n\nAPIの設定を読みます。\n' "$title" >"$tmp/title-spacing/title.md"
+  run_in "$tmp/title-spacing" japanese title.md
+  findings "the title $title" \
+    "- Line 3, ja-no-space-around-brackets (error): $brackets_message" \
+    "- Line 3, ja-no-space-around-brackets (error): $brackets_message" \
+    "- Line 3, ja-no-space-around-brackets (error): インラインコードの前にスペースを入れません。" \
+    "- Line 3, ja-no-space-around-brackets (error): インラインコードの後にスペースを入れません。" \
+    "- Line 3, ja-no-space-around-brackets (error): リンクの前にスペースを入れません。" \
+    "- Line 3, ja-no-space-around-brackets (error): リンクの後にスペースを入れません。"
+done
+# In the title, each space next to a full-width character gets one finding
+# of ja-no-space-around-brackets, by the title of its case:
+# - a space around a bracket in the text of a link.
+# - a space between code and a full-width bracket, which gets one finding,
+#   not one for the code and one for the bracket.
+# A space between code or a link and a half-width character, and a space
+# inside code, get none, as pass-japanese-spacing-title.md shows.
+for case in '[設定は 「ファイル」 に書く](README.md)を読む|'"$brackets_message|$brackets_message" \
+  '`setup.sh` （必須）を流す|'"$brackets_message"; do
+  IFS='|' read -r title messages <<<"$case"
+  printf -- '---\ntitle: "%s"\n---\n\nAPIの設定を読みます。\n' "$title" >"$tmp/title-spacing/title.md"
+  run_in "$tmp/title-spacing" japanese title.md
+  IFS='|' read -ra messages <<<"$messages"
+  findings "the title $title" "${messages[@]/#/- Line 2, ja-no-space-around-brackets (error): }"
 done
 
 # The title of the front matter gets the finding at its line, quoted or not.
