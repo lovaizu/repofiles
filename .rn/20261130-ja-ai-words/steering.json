@@ -30,6 +30,17 @@
             "stage": "inspected"
           }
         ]
+      },
+      {
+        "opportunity": "An English text keeps the shapes that AI agents often give a text, such as the form of a list, bold headings and colons, as the checks find those shapes only in Japanese.",
+        "solutions": [
+          {
+            "solution": "The user decides whether to keep this need in an issue for later work or to leave English with the checks of words alone; the orchestrator recommended an issue.",
+            "assumptions": [
+              "The user wants the checks of English and Japanese to find the same kinds of AI writing."
+            ]
+          }
+        ]
       }
     ]
   },
@@ -54,5 +65,5 @@
     "The README names the rules of ai-tells that don't run by what they look at as a whole, such as metaphor, puffery, punctuation and the shape of a sentence, not by metaphor and the shape of a sentence alone, as the evaluator found that they look at more.",
     "The user's way to check holds for English as for Japanese: an English file in a repository with delve, leverages, rich tapestry and seamless integration gets a finding for each that stops the commit, which the evaluator and the orchestrator saw; the user needs no try of their own. Vale reads no file outside the repository, as on main, which is outside this work."
   ],
-  "rn": "0.13.0"
+  "rn": "0.14.0"
 }
