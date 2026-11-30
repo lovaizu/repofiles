@@ -1,0 +1,40 @@
+{
+  "ost": {
+    "outcome": "A writer in any repository that uses repofiles commits a Japanese text, and the checks find each word and phrase that AI agents often write in Japanese, in each of its forms, so that the writer rethinks it for the reader (Issue #38).",
+    "opportunities": [
+      {
+        "opportunity": "A word that AI agents often write in Japanese, such as 効く, 検査 or 土台, stays in a Japanese text, as the checks find the shapes of AI writing but not its words.",
+        "solutions": [
+          {
+            "solution": "The checks of Japanese run textlint-rule-preset-ai-words-ja 1.2.1, which finds each word of its list in each form of it by morphological analysis.",
+            "target": true,
+            "assumptions": [
+              "A Japanese file with words such as 効く, 検査 and 土台 gets a finding for each word, which stops the commit.",
+              "A Japanese text of a lovaizu repository in use, and each pass case of the tests, gets no new finding.",
+              "A comma after a short topic gets no second finding, as ja-no-unneeded-comma already finds it."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Run textlint-rule-preset-ai-words-ja 1.2.1 in the checks of Japanese with its no-short-topic-comma off, list it in What the checks check of the README, add a test case that each word of it fails, and reword the pass case that its word 検査 would stop.",
+      "kind": "code",
+      "refactor": "refactor-code"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
+    "The work closes Issue #38, with its State when done as the goal.",
+    "The checks find the words by textlint-rule-preset-ai-words-ja 1.2.1, the newest on npm (MIT, about 30k downloads a week, kept up), as no other rule for the words of AI writing in Japanese has its use, and it shares no word with preset-ai-writing.",
+    "Its no-short-topic-comma stays off, as ja-no-unneeded-comma already finds the same commas and each would get two findings.",
+    "The pass case tests/cases/japanese/pass-japanese-comma.md takes another word for 検査, as it tests commas, not the word.",
+    "No dictionaryPath support goes into config.mjs, as no one asked for words of their own.",
+    "The user checks the result by a Japanese file with words such as 効く, 検査 and 土台, which the check of Japanese stops with a finding for each word, and by no new finding in the Japanese texts of the lovaizu repositories in use; the user needs no try of their own.",
+    "The work records of rn under .rn/ stay in the pull request, as rn keeps each record of the work on its branch."
+  ],
+  "rn": "0.13.0"
+}
