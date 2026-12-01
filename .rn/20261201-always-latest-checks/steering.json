@@ -17,15 +17,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "003",
-      "task": "Update tests/setup.sh for a setup.sh that needs no tag and puts files that name main, and test that a clone and a worktree that commit in turn each run the whole checks.",
-      "kind": "test-implementation",
-      "entry": "01-content",
-      "next": "evaluator"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
     "The work closes Issue #46, with its State when done as the goal.",
@@ -35,7 +27,8 @@
     "Releases by tag end, and setup.sh needs no tag: a repository reruns it only when the files that it puts change.",
     "The user sees nothing before the whole work is done, and the orchestrator checks it on a real clone and worktree itself.",
     "The README rewrite of task 001 stands as made: no Walkthrough, How it works, or a section before Installation, as an earlier work kept them out; no Non-goal or doubt of what a fetch that fails does, as no one asked for them.",
-    "Task 002 stands as made: each of its open findings is the stale tests/setup.sh, which task 003 rewrites."
+    "Task 002 stands as made: each of its open findings is the stale tests/setup.sh, which task 003 rewrites.",
+    "Task 003 stands as made: tests/setup.sh tests the commit checked out, as the other tests do, and its failure output is enough to find a fault."
   ],
   "rn": "0.14.0"
 }

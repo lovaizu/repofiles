@@ -17,6 +17,15 @@
       "next": "weigh",
       "evaluated": 1,
       "closed": "canceled"
+    },
+    {
+      "id": "003",
+      "task": "Update tests/setup.sh for a setup.sh that needs no tag and puts files that name main, and test that a clone and a worktree that commit in turn each run the whole checks.",
+      "kind": "test-implementation",
+      "entry": "01-content",
+      "next": "weigh",
+      "evaluated": 1,
+      "closed": "canceled"
     }
   ]
 }
