@@ -2,9 +2,10 @@
 # Runs setup.sh from a clone of this repository with no tag, on a new
 # repository, again with the same files and with changed ones, and on a
 # repository with a lefthook.yml of its own. The steps of the workflows that
-# it puts run on the new repository with the checks of main. Then a clone and a worktree of
-# a repository that setup.sh set up commit in turn, and each commit must run
-# the whole checks of main, as lefthook in each one keeps one copy of them.
+# it puts run on the new repository with the checks of main. Then a clone
+# and a worktree of a repository that setup.sh set up commit in turn, and
+# each commit must run the whole checks of main, as lefthook in each one
+# keeps one copy of them.
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 dir="$(mktemp -d)"
@@ -38,7 +39,7 @@ expect 1 "isn't the root of a Git repository" "$setup" "$dir/repo/typo"
 
 # Each file of files/ goes in as it stands, and lefthook.yml names main.
 expect 0 "put .claude/settings.json." "$setup" "$dir/repo"
-for name in $(git -C "$dir/repofiles" ls-files -- files/ | sed 's|^files/||'); do
+for name in $(cd "$dir/repofiles/files" && find . -type f | sed 's|^\./||'); do
   cmp -s "$dir/repofiles/files/$name" "$dir/repo/$name" ||
     { echo "Failed: setup.sh should put $name as files/ holds it."; failed=1; }
 done
@@ -89,6 +90,12 @@ git -C "$dir/repofiles" commit -q -am "A newer line"
 expect 0 "put lefthook.yml." "$setup" "$dir/repo"
 [ "$(tail -n 1 "$dir/repo/lefthook.yml")" = "# A newer line." ] && [ "$(cat "$dir/repo/lefthook-repo.yml")" = "pre-commit: {}" ] ||
   { echo "Failed: setup.sh should update lefthook.yml and leave lefthook-repo.yml."; failed=1; }
+
+# A new file of files/ goes in before anyone commits it.
+printf 'new\n' >"$dir/repofiles/files/.github/new.yml"
+expect 0 "put .github/new.yml." "$setup" "$dir/repo"
+[ "$(cat "$dir/repo/.github/new.yml")" = "new" ] ||
+  { echo "Failed: setup.sh should put a file of files/ that Git doesn't track."; failed=1; }
 
 # A second run changes nothing with a file larger than a pipe holds, which
 # makes the write to a closed pipe certain.

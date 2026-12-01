@@ -1,0 +1,7 @@
+{
+  "result": "made",
+  "files": [
+    "setup.sh",
+    "tests/setup.sh"
+  ]
+}

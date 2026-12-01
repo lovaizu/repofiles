@@ -22,12 +22,16 @@
     {
       "id": "005",
       "task": "Make setup.sh take the list of files and their content from one place, the working tree of files/ (find, not git ls-files), so that an untracked new file under files/ goes in too and the two never disagree; keep tests/setup.sh passing.",
-      "kind": "code"
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "006",
       "task": "Rewrap the comments that this pull request changed to the width of the other comments of the repository, about 76 characters: the headers of tests/setup.sh and tests/consumer.sh, and the comment at tests/claude.sh:52 that breaks off short.",
-      "kind": "code"
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [

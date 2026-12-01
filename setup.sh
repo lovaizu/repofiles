@@ -1,8 +1,9 @@
 #!/bin/bash
 # Puts the files of files/ into the repository at the path given, or updates
-# them there, as the checkout of this clone holds them. The files name the
-# main branch of lovaizu/repofiles, not a version, so setup.sh runs from a
-# checkout of any commit, and the repository runs the newest checks.
+# them there, as the working tree of files/ holds them, tracked by Git or
+# not, so the list of files and their content never disagree. The files
+# name the main branch of lovaizu/repofiles, not a version, so setup.sh runs
+# from a checkout of any commit, and the repository runs the newest checks.
 # setup.sh replaces only a file that starts with the same first line as its
 # own, so it never overwrites a file of the repository.
 set -euo pipefail
@@ -10,7 +11,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [ "$#" -ne 1 ]; then
   echo "Usage: $0 <path>" >&2
-  echo "Puts the files that lovaizu repositories share into the repository at <path>, as the checkout at $here holds them." >&2
+  echo "Puts the files that lovaizu repositories share into the repository at <path>, as $here/files holds them." >&2
   exit 2
 fi
 target="$1"
@@ -23,7 +24,7 @@ fi
 names=()
 while IFS= read -r name; do
   names+=("$name")
-done < <(git -C "$here" ls-files -- files/ | sed 's|^files/||')
+done < <(cd "$here/files" && find . -type f | sed 's|^\./||')
 blocked=()
 # The first line comes from the whole text, not from cat piped to head: head
 # exits after one line, and cat can then write to a closed pipe.

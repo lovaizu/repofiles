@@ -49,9 +49,8 @@ posts=(
 )
 # With no way to fetch the checks, as Git fetches main of the URL that
 # setup.sh writes from a path that doesn't exist, lefthook can't run the
-# job, even with main on GitHub. The hook
-# still passes a command that holds no gh issue or gh pr, as it posts no
-# text, even one that isn't Bash.
+# job, even with main on GitHub. The hook still passes a command that holds
+# no gh issue or gh pr, as it posts no text, even one that isn't Bash.
 for command in 'R=/path/to/repofiles; $R/ci.sh 2>&1 | tail -60' 'S=/path/to/scratchpad; mkdir -p $S; git diff > $S/d1' 'gh run list' "echo 'a' )"; do
   out="$(GIT_CONFIG_KEY_0="url.$dir/none.insteadOf" run "$command")"
   status=$?
