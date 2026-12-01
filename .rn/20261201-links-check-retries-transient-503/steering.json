@@ -1,0 +1,44 @@
+{
+  "ost": {
+    "outcome": "The maintainer of each repository that uses repofiles gets a failed Daily links run only for a link that's really down, not for a live GitHub file page that GitHub answers with a transient 503, so that a failure is worth reading (Issue #47).",
+    "opportunities": [
+      {
+        "opportunity": "The Daily links job fails each day on GitHub file pages, such as https://github.com/<owner>/<repo>/blob/..., that exist and answer a later request, as GitHub answered them 503 Service Unavailable.",
+        "solutions": [
+          {
+            "solution": "lychee/lychee.toml sends github.com one request at a time, 2 seconds apart, by concurrency and request_interval of [hosts.\"github.com\"], in place of 10 at a time 50 ms apart.",
+            "target": true,
+            "assumptions": [
+              "GitHub answers 503 because lychee sends it too many requests too fast, so the Daily links job of a repository that failed on 503 passes on each of several runs with the new setting.",
+              "A link that's really down still fails the job.",
+              "The job stays within a run time that the maintainer accepts."
+            ]
+          },
+          {
+            "solution": "The links check runs lychee once more, after a pause, on only the links that answered 5xx, until a release of lychee retries 5xx itself.",
+            "assumptions": [
+              "A second request after a pause gets a live page."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "lychee/lychee.toml sets concurrency = 1 and request_interval = \"2s\" under [hosts.\"github.com\"], with a comment that says why, in the style of its other comments.",
+      "kind": "code"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
+    "The work closes Issue #47, with its State when done as the goal.",
+    "503 isn't accepted, as Issue #47 asks that a link that's really down still fails, and lychee's documents don't recommend it.",
+    "lychee 0.24.2 doesn't retry a rejected 503 (lycheeverse/lychee#2319); its fix #2324 is merged but in no release yet, and nightly can't be pinned, so neither nightly nor a wait for the release is the way.",
+    "The first solution tried is a slower pace for github.com alone, as the user chose to see whether spacing the requests stops the 503s before adding retry code; the retry of 5xx links comes next only if it doesn't.",
+    "The setting goes in lychee/lychee.toml of repofiles, which the Daily job gives lychee, so each repository gets it with the next version.",
+    "The user checks the result by releasing a version with the setting, updating a repository that failed on 503 to it, and running its Daily workflow by hand several times."
+  ],
+  "rn": "0.14.0"
+}
