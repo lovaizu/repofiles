@@ -1,0 +1,47 @@
+{
+  "ost": {
+    "outcome": "A keeper of lovaizu repositories commits in any clone or worktree of a repository, and the checks run whole every time, with no version to rewrite in each repository (Issue #46).",
+    "opportunities": [
+      {
+        "opportunity": "A check in any worktree of a repository runs with the whole checks, not a partial copy that stops it with a missing file.",
+        "solutions": [
+          {
+            "solution": "Each repository reads the newest checks of main of lovaizu/repofiles, not a version that it pins: lefthook.yml names ref main and fetches it again after an hour, and the workflows use lovaizu/repofiles@main. So every clone and worktree names the same copy, and lefthook never deletes the copy of another worktree as stale.",
+            "target": true,
+            "assumptions": [
+              "Commits in turn in a clone and a worktree of one repository each run the whole checks, and neither deletes the copy that the other uses.",
+              "A change on main of lovaizu/repofiles reaches the checks of a repository, within an hour before a commit and at once in CI, with no file of the repository rewritten."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Rewrite README.md for repositories that read the newest checks of main: Installation without checking out a tag and without the status-1 case of a missing tag, an update that is a rerun of setup.sh only when the files that it puts change, that lefthook fetches main again after an hour and lefthook install fetches it at once, no Release a version section, and no line on versions below 1.0.",
+      "kind": "readme"
+    },
+    {
+      "id": "002",
+      "task": "Make files/lefthook.yml name ref main with refetch_frequency 1h, files/.github/workflows/lint.yml and daily.yml use lovaizu/repofiles@main, and setup.sh put the files from any checkout with no version or commit filled in; then rerun setup.sh on this repository so that its own lefthook.yml and workflows read main.",
+      "kind": "code"
+    },
+    {
+      "id": "003",
+      "task": "Update tests/setup.sh for a setup.sh that needs no tag and puts files that name main, and test that a clone and a worktree that commit in turn each run the whole checks.",
+      "kind": "test-implementation"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
+    "The work closes Issue #46, with its State when done as the goal.",
+    "The cause is lefthook v2.2.2: each lefthook run deletes each copy in .git/info/lefthook-remotes/ that its lefthook.yml doesn't name, which all worktrees share, with no lock, and treats any directory there as whole. No upstream issue reports it, and v2.2.4 doesn't change it.",
+    "Each repository stops pinning a version and reads the newest checks of main, as the user wants no version to rewrite in each repository; a change of the checks then reaches every repository at once, which the user accepts, as they keep all lovaizu repositories.",
+    "lefthook fetches main again after an hour, not on every run, as a fetch on every run slows each commit and makes a run at the same time fail more often; lefthook install fetches it at once.",
+    "Releases by tag end, and setup.sh needs no tag: a repository reruns it only when the files that it puts change.",
+    "The user sees nothing before the whole work is done, and the orchestrator checks it on a real clone and worktree itself."
+  ],
+  "rn": "0.14.0"
+}
