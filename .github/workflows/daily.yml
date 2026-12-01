@@ -23,6 +23,21 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: lovaizu/repofiles@5f6200497f0c33bee85ffb732127e1765a5fe7df # v0.7.0
+      # The checks of main of lovaizu/repofiles, the commit that lefthook.yml
+      # names. A clone, not uses: lovaizu/repofiles@main, as GitHub requires
+      # each action pinned to a full-length commit SHA, and a SHA would be a
+      # version to rewrite in each repository.
+      - run: git clone -q --depth 1 --branch main https://github.com/lovaizu/repofiles "$RUNNER_TEMP/repofiles"
+      # The tools of the checks, as the mise.toml of that commit pins them.
+      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
         with:
-          daily: links
+          version: 2026.11.3
+          working_directory: ${{ runner.temp }}/repofiles
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}/repofiles/mise.toml
+      # lychee reads GITHUB_TOKEN, for the reason that the README of
+      # lovaizu/repofiles gives.
+      - run: $RUNNER_TEMP/repofiles/daily.sh links
+        env:
+          NO_COLOR: "1"
+          GITHUB_TOKEN: ${{ github.token }}

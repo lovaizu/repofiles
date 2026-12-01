@@ -5,9 +5,13 @@
 # skip: true on the job of a check that this repository doesn't need.
 extends:
   - lefthook-repo.yml
+# The checks of main, so that each clone and worktree of the repository
+# names the same copy of them. lefthook fetches main again only after an
+# hour, as a fetch before each commit would slow every commit.
 remotes:
   - git_url: https://github.com/lovaizu/repofiles
-    ref: v0.7.0
+    ref: main
+    refetch_frequency: 1h
     configs:
       - english.yml
       - japanese.yml

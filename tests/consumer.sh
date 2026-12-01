@@ -1,7 +1,8 @@
 #!/bin/bash
-# Runs ci.sh and daily.sh, as the action does, and a commit, in a new
-# repository that setup.sh sets up from a clone of this repository at a tag
-# of its own, with settings of its own in lefthook-repo.yml and .vale.ini.
+# Runs ci.sh and daily.sh, as lint.yml and daily.yml do, and a commit, in a
+# new repository that setup.sh sets up from a clone of this repository whose
+# main is this commit, with settings of its own in lefthook-repo.yml and
+# .vale.ini.
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 dir="$(mktemp -d)"
@@ -9,7 +10,7 @@ trap 'rm -rf "$dir"' EXIT
 failed=0
 # The commits of the test need an identity, which a runner of CI lacks.
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
-# The command that expect runs: ci.sh, as the action runs it, unless a case
+# The command that expect runs: ci.sh, as lint.yml runs it, unless a case
 # names another.
 run=("$here/ci.sh")
 # Fails the test when the command doesn't exit $1 with each text that the
@@ -31,14 +32,11 @@ expect() {
   fi
 }
 
-# lefthook fetches a remote by a branch or a tag, so this commit gets a tag
-# of its own in a copy of this repository. Git fetches the URL that
-# setup.sh writes from that copy.
+# The files that setup.sh puts name main, so this commit is main in a copy
+# of this repository. Git fetches the URL that setup.sh writes from that
+# copy.
 git clone -q "$here" "$dir/repofiles"
-git -C "$dir/repofiles" checkout -q "$(git -C "$here" rev-parse HEAD)"
-# The cases set the tags, so they run the same on a branch and on a tag.
-git -C "$dir/repofiles" tag -l | xargs -r git -C "$dir/repofiles" tag -d >/dev/null
-git -C "$dir/repofiles" tag v9.9.9
+git -C "$dir/repofiles" checkout -q -B main "$(git -C "$here" rev-parse HEAD)"
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.$dir/repofiles.insteadOf" GIT_CONFIG_VALUE_0=https://github.com/lovaizu/repofiles
 git init -q "$dir/consumer"
 cd "$dir/consumer" || exit 1

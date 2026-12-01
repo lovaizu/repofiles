@@ -1,0 +1,56 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Rewrite README.md for repositories that read the newest checks of main: Installation without checking out a tag and without the status-1 case of a missing tag, an update that is a rerun of setup.sh only when the files that it puts change, that lefthook fetches main again after an hour and lefthook install fetches it at once, no Release a version section, and no line on versions below 1.0.",
+      "kind": "readme",
+      "entry": "01-content",
+      "next": "weigh",
+      "evaluated": 1,
+      "closed": "canceled"
+    },
+    {
+      "id": "002",
+      "task": "Make files/lefthook.yml name ref main with refetch_frequency 1h, files/.github/workflows/lint.yml and daily.yml use lovaizu/repofiles@main, and setup.sh put the files from any checkout with no version or commit filled in; then rerun setup.sh on this repository so that its own lefthook.yml and workflows read main, point the header comment of lefthook-repo.yml to Change the checks of the README in place of Release a version, and drop the TODO: marks of README.md that it makes true.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "weigh",
+      "evaluated": 1,
+      "closed": "canceled"
+    },
+    {
+      "id": "003",
+      "task": "Update tests/setup.sh for a setup.sh that needs no tag and puts files that name main, and test that a clone and a worktree that commit in turn each run the whole checks.",
+      "kind": "test-implementation",
+      "entry": "01-content",
+      "next": "weigh",
+      "evaluated": 1,
+      "closed": "canceled"
+    },
+    {
+      "id": "004",
+      "task": "Make files/.github/workflows/lint.yml and daily.yml clone main of lovaizu/repofiles with git and run its ci.sh or daily.sh with the tools of its mise.toml, by jdx/mise-action pinned to a commit SHA, in place of uses: lovaizu/repofiles@main, as GitHub requires each action pinned to a full-length commit SHA; drop action.yml, which nothing uses then; rerun setup.sh on this repository; make tests/setup.sh check the new workflows; and say it where README.md says CI reads main.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "weigh",
+      "evaluated": 1,
+      "closed": "canceled"
+    },
+    {
+      "id": "005",
+      "task": "Make setup.sh take the list of files and their content from one place, the commit checked out (git ls-tree and git show of HEAD), as the old setup.sh did from its tag, so that the two never disagree and no stray file of the working tree, such as a .DS_Store of macOS or an edit not committed, goes into a repository; drop the case of an untracked file from tests/setup.sh, and keep it passing.",
+      "kind": "code",
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "canceled"
+    },
+    {
+      "id": "006",
+      "task": "Rewrap the comments that this pull request changed to the width of the other comments of the repository, about 76 characters: the headers of tests/setup.sh and tests/consumer.sh, and the comment at tests/claude.sh:52 that breaks off short.",
+      "kind": "code",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "canceled"
+    }
+  ]
+}

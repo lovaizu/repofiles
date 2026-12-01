@@ -1,6 +1,6 @@
 # The lefthook settings of this repository, which setup.sh never writes.
 # This repository checks its texts as each other repository does, as
-# "Release a version" of the README says.
+# "Change the checks" of the README says.
 pre-commit:
   jobs:
     # The cases of tests/cases hold findings on purpose.
