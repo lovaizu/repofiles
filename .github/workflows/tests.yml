@@ -1,6 +1,6 @@
 # The tests of the working tree of the checks. They don't check the texts
 # of this repository: lint.yml and daily.yml do, with the files that
-# setup.sh puts at a released tag, as in each other repository.
+# setup.sh puts, as in each other repository.
 name: Tests
 
 on: push
@@ -19,11 +19,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: repofiles
-      # lefthook fetches the checks by a tag from the URL that setup.sh
-      # writes, so the commit gets a tag of its own, and Git fetches that
+      # lefthook fetches the checks of main from the URL that setup.sh
+      # writes, so the commit is main in this clone, and Git fetches that
       # URL from this clone.
       - run: |
-          git -C repofiles tag v9.9.9
+          git -C repofiles checkout -q -B main
           echo "GIT_CONFIG_COUNT=1" >>"$GITHUB_ENV"
           echo "GIT_CONFIG_KEY_0=url.$GITHUB_WORKSPACE/repofiles.insteadOf" >>"$GITHUB_ENV"
           echo "GIT_CONFIG_VALUE_0=https://github.com/lovaizu/repofiles" >>"$GITHUB_ENV"

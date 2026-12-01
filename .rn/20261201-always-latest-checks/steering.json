@@ -21,7 +21,9 @@
     {
       "id": "002",
       "task": "Make files/lefthook.yml name ref main with refetch_frequency 1h, files/.github/workflows/lint.yml and daily.yml use lovaizu/repofiles@main, and setup.sh put the files from any checkout with no version or commit filled in; then rerun setup.sh on this repository so that its own lefthook.yml and workflows read main, point the header comment of lefthook-repo.yml to Change the checks of the README in place of Release a version, and drop the TODO: marks of README.md that it makes true.",
-      "kind": "code"
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator"
     },
     {
       "id": "003",

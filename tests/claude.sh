@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs the Claude Code hook, by the command of the .claude/settings.json that
 # setup.sh puts, in a repository that setup.sh sets up from a clone of this
-# repository at a tag of its own.
+# repository whose main is this commit.
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 dir="$(mktemp -d)"
@@ -28,10 +28,7 @@ expect() {
 }
 
 git clone -q "$here" "$dir/repofiles"
-git -C "$dir/repofiles" checkout -q "$(git -C "$here" rev-parse HEAD)"
-# The cases set the tags, so they run the same on a branch and on a tag.
-git -C "$dir/repofiles" tag -l | xargs -r git -C "$dir/repofiles" tag -d >/dev/null
-git -C "$dir/repofiles" tag v9.9.9
+git -C "$dir/repofiles" checkout -q -B main "$(git -C "$here" rev-parse HEAD)"
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.$dir/repofiles.insteadOf" GIT_CONFIG_VALUE_0=https://github.com/lovaizu/repofiles
 git init -q "$dir/repo"
 cd "$dir/repo" || exit 1
@@ -50,11 +47,13 @@ posts=(
   "'g'h \"pr\" create --title 'Add it' --body 'Use a tool, e.g. Vale.'"
   "g\$'h' issue create --title 'Add it' --body 'Use a tool, e.g. Vale.'"
 )
-# With no way to fetch the version, lefthook can't run the job. The hook
+# With no way to fetch the checks, as Git fetches main of the URL that
+# setup.sh writes from a path that doesn't exist, lefthook can't run the
+# job, even with main on GitHub. The hook
 # still passes a command that holds no gh issue or gh pr, as it posts no
 # text, even one that isn't Bash.
 for command in 'R=/path/to/repofiles; $R/ci.sh 2>&1 | tail -60' 'S=/path/to/scratchpad; mkdir -p $S; git diff > $S/d1' 'gh run list' "echo 'a' )"; do
-  out="$(GIT_CONFIG_COUNT=0 run "$command")"
+  out="$(GIT_CONFIG_KEY_0="url.$dir/none.insteadOf" run "$command")"
   status=$?
   [ "$status" -eq 0 ] && [ -z "$out" ] || { echo "Failed: the hook should pass $command at once, but it exited $status with:"; echo "$out"; failed=1; }
 done
@@ -63,7 +62,7 @@ done
 # output of lefthook.
 for command in "${posts[@]}" "gh pr create --title 'Add it' --body 'B' )" "g\\
 h pr create --title 'Add it' --body 'B'"; do
-  out="$(GIT_CONFIG_COUNT=0 run "$command")"
+  out="$(GIT_CONFIG_KEY_0="url.$dir/none.insteadOf" run "$command")"
   status=$?
   [ "$status" -eq 2 ] && grep -qF "lefthook run claude-code failed" <<<"$out" && grep -qF "Error: hook claude-code doesn't exist in the config" <<<"$out" ||
     { echo "Failed: the hook should stop $command with exit 2 and the error output of lefthook, but it exited $status with:"; echo "$out"; failed=1; }
@@ -247,13 +246,11 @@ faulted line "    english
     english"
 faulted word "    French"
 
-# A newer tag that setup.sh puts changes the version that the hook runs.
-# lefthook fetches it first, and the hook still prints only its JSON.
-git -C "$dir/repofiles" commit -q --allow-empty -m "A newer version"
-git -C "$dir/repofiles" tag v9.9.10
-"$dir/repofiles/setup.sh" . >/dev/null
+# With no copy of the checks, lefthook fetches main first, and the hook
+# still prints only its JSON.
+rm -rf "$(git rev-parse --git-path info/lefthook-remotes)"
 expect "gh pr create --title 'Add it' --body 'Use a tool, e.g. Vale.'" "Google.Latin (error)"
-[ -d "$(git rev-parse --git-path info/lefthook-remotes/repofiles-v9.9.10)" ] || { echo "Failed: the hook should fetch v9.9.10."; failed=1; }
+[ -d "$(git rev-parse --git-path info/lefthook-remotes/repofiles-main)" ] || { echo "Failed: the hook should fetch main."; failed=1; }
 
 [ "$failed" -eq 0 ] && echo "The cases of the hook passed."
 exit "$failed"

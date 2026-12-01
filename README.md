@@ -26,8 +26,6 @@ Lovaizu repofiles is for you when you keep a lovaizu repository and want its pro
 - Before a commit, lefthook fetches `main` again once an hour has passed since it last fetched it, and `lefthook install` fetches it at once.
 - In CI, each run reads `main` as it starts.
 
-<!-- TODO: The list above and the steps below hold once setup.sh puts the files from any checkout, with lefthook.yml naming ref main and refetch_frequency 1h, and the workflows naming lovaizu/repofiles@main, as task 002 makes them. -->
-
 ### Set up a repository
 
 1. Clone this repository, and run `setup.sh` with the path of the repository:
@@ -96,8 +94,6 @@ repofiles/setup.sh ~/work/lovaizu/telldes
 ```
 
 `setup.sh` puts only each file that differs from its own, and names it. Commit the files that it names.
-
-<!-- TODO: This section holds once setup.sh puts the files from any checkout, as task 002 makes it. -->
 
 ## What the checks check
 

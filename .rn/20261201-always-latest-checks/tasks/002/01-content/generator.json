@@ -1,0 +1,17 @@
+{
+  "result": "made",
+  "files": [
+    "files/lefthook.yml",
+    "files/.github/workflows/lint.yml",
+    "files/.github/workflows/daily.yml",
+    "setup.sh",
+    "lefthook.yml",
+    ".github/workflows/lint.yml",
+    ".github/workflows/daily.yml",
+    "lefthook-repo.yml",
+    "README.md",
+    "tests/consumer.sh",
+    "tests/claude.sh",
+    ".github/workflows/tests.yml"
+  ]
+}
