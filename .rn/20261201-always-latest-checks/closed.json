@@ -26,6 +26,15 @@
       "next": "weigh",
       "evaluated": 1,
       "closed": "canceled"
+    },
+    {
+      "id": "004",
+      "task": "Make files/.github/workflows/lint.yml and daily.yml clone main of lovaizu/repofiles with git and run its ci.sh or daily.sh with the tools of its mise.toml, by jdx/mise-action pinned to a commit SHA, in place of uses: lovaizu/repofiles@main, as GitHub requires each action pinned to a full-length commit SHA; drop action.yml, which nothing uses then; rerun setup.sh on this repository; make tests/setup.sh check the new workflows; and say it where README.md says CI reads main.",
+      "kind": "code",
+      "entry": "01-content",
+      "next": "weigh",
+      "evaluated": 1,
+      "closed": "canceled"
     }
   ]
 }
