@@ -1,0 +1,13 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Rewrite README.md for repositories that read the newest checks of main: Installation without checking out a tag and without the status-1 case of a missing tag, an update that is a rerun of setup.sh only when the files that it puts change, that lefthook fetches main again after an hour and lefthook install fetches it at once, no Release a version section, and no line on versions below 1.0.",
+      "kind": "readme",
+      "entry": "01-content",
+      "next": "weigh",
+      "evaluated": 1,
+      "closed": "canceled"
+    }
+  ]
+}
