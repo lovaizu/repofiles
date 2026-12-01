@@ -21,17 +21,16 @@
   "tasks": [
     {
       "id": "005",
-      "task": "Make setup.sh take the list of files and their content from one place, the working tree of files/ (find, not git ls-files), so that an untracked new file under files/ goes in too and the two never disagree; keep tests/setup.sh passing.",
+      "task": "Make setup.sh take the list of files and their content from one place, the commit checked out (git ls-tree and git show of HEAD), as the old setup.sh did from its tag, so that the two never disagree and no stray file of the working tree, such as a .DS_Store of macOS or an edit not committed, goes into a repository; drop the case of an untracked file from tests/setup.sh, and keep it passing.",
       "kind": "code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "generator"
     },
     {
       "id": "006",
       "task": "Rewrap the comments that this pull request changed to the width of the other comments of the repository, about 76 characters: the headers of tests/setup.sh and tests/consumer.sh, and the comment at tests/claude.sh:52 that breaks off short.",
       "kind": "code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "next": "evaluator",
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -47,7 +46,8 @@
     "Task 003 stands as made: tests/setup.sh tests the commit checked out, as the other tests do, and its failure output is enough to find a fault.",
     "GitHub refused uses: lovaizu/repofiles@main, as lovaizu requires each action pinned to a full-length commit SHA. The user keeps that rule, and CI clones main of lovaizu/repofiles with git, as lefthook does before a commit.",
     "Task 004 stands as made: lint of this pull request ran the new lint.yml on GitHub and passed, so mise-action installs the tools of the clone; tests of a broken mise-action setting or of a run: block stay out, as no one asked for them.",
-    "The words of the target solution still say the workflows use lovaizu/repofiles@main; the decision on task 004 replaces that, as a change of the words would drop the stage that steering mark wrote."
+    "The words of the target solution still say the workflows use lovaizu/repofiles@main; the decision on task 004 replaces that, as a change of the words would drop the stage that steering mark wrote.",
+    "setup.sh reads files/ from the commit checked out, not the working tree, as find would put a .DS_Store of macOS or an edit not committed into each repository; a maintainer commits a change of files/ before rerunning setup.sh on this repository."
   ],
   "rn": "0.14.0"
 }
