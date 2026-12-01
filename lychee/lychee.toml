@@ -8,3 +8,9 @@ include_fragments = "anchor-only"
 
 # A site that answers 429 holds the page, and only asks for fewer requests.
 accept = ["100..=103", "200..=299", "429"]
+
+# GitHub answers 503 to a page that's there when the requests come too fast,
+# so lychee sends github.com one request at a time, 2 seconds apart.
+[hosts."github.com"]
+concurrency = 1
+request_interval = "2s"

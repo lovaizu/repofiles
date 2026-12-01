@@ -28,7 +28,9 @@
     {
       "id": "001",
       "task": "lychee/lychee.toml sets concurrency = 1 and request_interval = \"2s\" under [hosts.\"github.com\"], with a comment that says why, in the style of its other comments.",
-      "kind": "code"
+      "kind": "code",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [
