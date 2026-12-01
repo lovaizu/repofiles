@@ -24,7 +24,7 @@ Lovaizu repofiles is for you when you keep a lovaizu repository and want its pro
 `setup.sh` puts the files into a repository. The files name the `main` branch of this repository, so the repository runs the newest checks, with no version to rewrite:
 
 - Before a commit, lefthook fetches `main` again once an hour has passed since it last fetched it, and `lefthook install` fetches it at once.
-- In CI, each run reads `main` as it starts.
+- In CI, `lint.yml` and `daily.yml` clone `main` with Git as each run starts, and run its checks with the tools of its `mise.toml`.
 
 ### Set up a repository
 

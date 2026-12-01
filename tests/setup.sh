@@ -1,7 +1,8 @@
 #!/bin/bash
 # Runs setup.sh from a clone of this repository with no tag, on a new
 # repository, again with the same files and with changed ones, and on a
-# repository with a lefthook.yml of its own. Then a clone and a worktree of
+# repository with a lefthook.yml of its own. The steps of the workflows that
+# it puts run on the new repository with the checks of main. Then a clone and a worktree of
 # a repository that setup.sh set up commit in turn, and each commit must run
 # the whole checks of main, as lefthook in each one keeps one copy of them.
 set -uo pipefail
@@ -35,16 +36,37 @@ expect 2 "Usage: $setup <path>" "$setup"
 expect 1 "isn't the root of a Git repository" "$setup" "$dir/repo/typo"
 [ ! -e "$dir/repo/typo" ] || { echo "Failed: setup.sh should write nothing at a wrong path."; failed=1; }
 
-# Each file of files/ goes in as it stands, and the files name main.
+# Each file of files/ goes in as it stands, and lefthook.yml names main.
 expect 0 "put .claude/settings.json." "$setup" "$dir/repo"
 for name in $(git -C "$dir/repofiles" ls-files -- files/ | sed 's|^files/||'); do
   cmp -s "$dir/repofiles/files/$name" "$dir/repo/$name" ||
     { echo "Failed: setup.sh should put $name as files/ holds it."; failed=1; }
 done
-grep -q "ref: main" "$dir/repo/lefthook.yml" &&
-  grep -q "uses: lovaizu/repofiles@main" "$dir/repo/.github/workflows/lint.yml" &&
-  grep -q "uses: lovaizu/repofiles@main" "$dir/repo/.github/workflows/daily.yml" ||
-  { echo "Failed: the files that setup.sh puts should name main."; failed=1; }
+grep -q "ref: main" "$dir/repo/lefthook.yml" ||
+  { echo "Failed: the lefthook.yml that setup.sh puts should name main."; failed=1; }
+
+# Each action that a workflow uses is pinned to a full-length commit SHA,
+# as GitHub refuses a run of lovaizu otherwise.
+unpinned="$(grep -hE '^ *(- )?uses:' "$dir/repo/.github/workflows/lint.yml" "$dir/repo/.github/workflows/daily.yml" | grep -vE 'uses: [^@ ]+@[0-9a-f]{40}( |$)')"
+[ -z "$unpinned" ] || { echo "Failed: each action should be pinned to a full-length commit SHA, but these aren't:"; echo "$unpinned"; failed=1; }
+
+# Fails the test unless the run: steps of the workflow $1, run in turn in
+# the repository as its job runs them once mise-action has put the tools,
+# clone the commit of main and pass with the output $2.
+workflow() {
+  local name="$1" want="$2" temp out status
+  temp="$(mktemp -d "$dir/runner.XXXXXX")"
+  out="$(cd "$dir/repo" && sed -n 's/^ *- run: //p' ".github/workflows/$name" | RUNNER_TEMP="$temp" NO_COLOR=1 bash -e 2>&1)"
+  status=$?
+  [ "$status" -eq 0 ] && grep -qF -- "$want" <<<"$out" &&
+    [ "$(git -C "$temp/repofiles" rev-parse HEAD 2>/dev/null)" = "$(git -C "$dir/repofiles" rev-parse main)" ] ||
+    { echo "Failed: the steps of $name should clone main and pass with $want, but they exited $status with:"; echo "$out"; failed=1; }
+}
+# A README, as each repository holds one, gives each check a file to read.
+printf '# Tools\n' >"$dir/repo/README.md"
+git -C "$dir/repo" add README.md
+workflow lint.yml "english ❯"
+workflow daily.yml "links ❯"
 
 # Fails the test unless a second run of setup.sh prints nothing and changes
 # nothing. The run ignores SIGPIPE, as a step of GitHub Actions does. There,

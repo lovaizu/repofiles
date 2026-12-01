@@ -1,0 +1,16 @@
+{
+  "result": "made",
+  "files": [
+    "files/.github/workflows/lint.yml",
+    "files/.github/workflows/daily.yml",
+    ".github/workflows/lint.yml",
+    ".github/workflows/daily.yml",
+    ".github/workflows/tests.yml",
+    "action.yml",
+    "ci.sh",
+    "daily.sh",
+    "tests/setup.sh",
+    "tests/consumer.sh",
+    "README.md"
+  ]
+}

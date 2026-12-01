@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs ci.sh and daily.sh, as the action does, and a commit, in a new
+# Runs ci.sh and daily.sh, as lint.yml and daily.yml do, and a commit, in a new
 # repository that setup.sh sets up from a clone of this repository whose
 # main is this commit, with settings of its own in lefthook-repo.yml and .vale.ini.
 set -uo pipefail
@@ -9,7 +9,7 @@ trap 'rm -rf "$dir"' EXIT
 failed=0
 # The commits of the test need an identity, which a runner of CI lacks.
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
-# The command that expect runs: ci.sh, as the action runs it, unless a case
+# The command that expect runs: ci.sh, as lint.yml runs it, unless a case
 # names another.
 run=("$here/ci.sh")
 # Fails the test when the command doesn't exit $1 with each text that the

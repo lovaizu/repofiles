@@ -1,5 +1,5 @@
 #!/bin/bash
-# The checks that the action runs on every file of the repository in the
+# The checks that lint.yml runs on every file of the repository in the
 # current directory. lefthook fetches the remotes of lefthook.yml only when
 # it installs the hooks, so ci.sh installs them first. A run with no job
 # would pass and check nothing, so ci.sh fails when pre-commit has no job

@@ -1,5 +1,5 @@
 #!/bin/bash
-# The daily check that the action runs when its input daily names it, on the
+# The daily check that its argument names, which daily.yml runs on the
 # repository in the current directory. links checks all the links of the
 # files that the links job of lefthook.yml reads, and fails on a
 # finding, as the README says. lefthook fetches the remotes of lefthook.yml
@@ -7,7 +7,7 @@
 set -euo pipefail
 
 if [ "${1:-}" != links ]; then
-  echo "daily.sh: the input daily of the action must be links, not '${1:-}'." >&2
+  echo "daily.sh: the check to run must be links, not '${1:-}'." >&2
   exit 1
 fi
 lefthook install
