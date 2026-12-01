@@ -2,8 +2,6 @@
 
 Lovaizu repofiles is a set of files that lovaizu repositories share, as dotfiles are for a home directory, so that each repository runs the same checks of its prose.
 
-Each version is below 1.0, so a newer version can change what the checks stop and the settings that they read.
-
 Lovaizu repofiles is for you when you keep a lovaizu repository and want its prose checked before each commit, in CI, and before Claude Code posts an Issue or a pull request. With it, you rethink for its reader each text that falls short, as the checks stop the text.
 
 ## Non-goals
@@ -23,25 +21,28 @@ Lovaizu repofiles is for you when you keep a lovaizu repository and want its pro
 
 ## Installation
 
-`setup.sh` puts the files into a repository at a version of this repository. To update the files, you run `setup.sh` again at a newer version.
+`setup.sh` puts the files into a repository. The files name the `main` branch of this repository, so the repository runs the newest checks, with no version to rewrite:
+
+- Before a commit, lefthook fetches `main` again once an hour has passed since it last fetched it, and `lefthook install` fetches it at once.
+- In CI, each run reads `main` as it starts.
+
+<!-- TODO: The list above and the steps below hold once setup.sh puts the files from any checkout, with lefthook.yml naming ref main and refetch_frequency 1h, and the workflows naming lovaizu/repofiles@main, as task 002 makes them. -->
 
 ### Set up a repository
 
-1. Clone this repository, check out its newest tag, and run `setup.sh` with the path of the repository:
+1. Clone this repository, and run `setup.sh` with the path of the repository:
 
    ```sh
    git clone https://github.com/lovaizu/repofiles.git
-   git -C repofiles checkout "$(git -C repofiles describe --tags --abbrev=0 origin/main)"
    repofiles/setup.sh ~/work/lovaizu/telldes
    ```
 
-   `setup.sh` puts `lefthook.yml`, `.github/workflows/lint.yml`, `.github/workflows/daily.yml`, `.claude/settings.json`, and `.claude/hooks/check-texts.sh`, each with that version. It names each file and the version as it puts the file.
+   `setup.sh` puts `lefthook.yml`, `.github/workflows/lint.yml`, `.github/workflows/daily.yml`, `.claude/settings.json`, and `.claude/hooks/check-texts.sh`. It names each file as it puts the file.
 
 1. If `setup.sh` exits with status 1, it puts no file at all, and prints the cause and its fix. It exits with status 1 in these cases:
 
    - The repository already holds its own copy of one of these files, such as its own `lefthook.yml`. `setup.sh` never overwrites a file that it didn't put, so it names each such file. Move the settings out of each such file, the lefthook settings to `lefthook-repo.yml`. Then delete the file, and run `setup.sh` again.
    - The path isn't the root of a Git repository. Give the path of the directory that holds its `.git`.
-   - The clone of this repository hasn't checked out a tag, so `setup.sh` doesn't know which version to put. Check out a tag, such as by the `git -C repofiles checkout` command of the first step, and run `setup.sh` again.
 1. Commit the files.
 1. Run `lefthook install` once in each clone of the repository.
 
@@ -87,13 +88,16 @@ The `permissionDecisionReason` that follows names the finding of the `english` c
 
 ### Update a repository
 
-Fetch the new tags in the clone of this repository, check out the newest, and run `setup.sh` again:
+The checks update themselves, as lefthook and CI read `main`. Run `setup.sh` again only when the files that it puts change, such as when a commit of this repository changes `files/`. Pull the clone of this repository, and run `setup.sh`:
 
 ```sh
-git -C repofiles fetch
-git -C repofiles checkout "$(git -C repofiles describe --tags --abbrev=0 origin/main)"
+git -C repofiles pull
 repofiles/setup.sh ~/work/lovaizu/telldes
 ```
+
+`setup.sh` puts only each file that differs from its own, and names it. Commit the files that it names.
+
+<!-- TODO: This section holds once setup.sh puts the files from any checkout, as task 002 makes it. -->
 
 ## What the checks check
 
@@ -182,15 +186,8 @@ A `.vale.ini` in the repository changes the rules of Vale of the `english` check
 
 [MIT](LICENSE)
 
-## Release a version
+## Change the checks
 
-A version is a tag of this repository, which its maintainers make. Merge the changes to `main` with the tests passing, then tag that commit by [Semantic Versioning](https://semver.org), and push the tag:
-
-```sh
-git tag v0.2.1 origin/main
-git push origin v0.2.1
-```
-
-This repository checks its own texts with the files that `setup.sh` puts at a released tag, as each other repository does. So [update it](#update-a-repository) to the new tag too. The workflow Tests tests the working tree of the checks apart from that.
+A change that the maintainers merge to `main` reaches the checks of every repository at the next run in CI, and before a commit once lefthook fetches `main` again. So merge a change only with the tests of the workflow Tests passing. This repository checks its own texts with the files that `setup.sh` puts, as each other repository does, and the workflow Tests tests the working tree of the checks apart from that.
 
 After a change of a tool in `mise.toml`, run `mise lock --platform linux-x64,linux-arm64,macos-arm64,macos-x64`, so that each platform has its sha256 in `mise.lock`.
