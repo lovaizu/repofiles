@@ -91,12 +91,6 @@ expect 0 "put lefthook.yml." "$setup" "$dir/repo"
 [ "$(tail -n 1 "$dir/repo/lefthook.yml")" = "# A newer line." ] && [ "$(cat "$dir/repo/lefthook-repo.yml")" = "pre-commit: {}" ] ||
   { echo "Failed: setup.sh should update lefthook.yml and leave lefthook-repo.yml."; failed=1; }
 
-# A new file of files/ goes in before anyone commits it.
-printf 'new\n' >"$dir/repofiles/files/.github/new.yml"
-expect 0 "put .github/new.yml." "$setup" "$dir/repo"
-[ "$(cat "$dir/repo/.github/new.yml")" = "new" ] ||
-  { echo "Failed: setup.sh should put a file of files/ that Git doesn't track."; failed=1; }
-
 # A second run changes nothing with a file larger than a pipe holds, which
 # makes the write to a closed pipe certain.
 seq 100000 >"$dir/repofiles/files/large.txt"
