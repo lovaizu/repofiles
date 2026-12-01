@@ -26,6 +26,8 @@ Lovaizu repofiles is for you when you keep a lovaizu repository and want its pro
 - Before a commit, lefthook fetches `main` again once an hour has passed since it last fetched it, and `lefthook install` fetches it at once.
 - In CI, `lint.yml` and `daily.yml` clone `main` with Git as each run starts, and run its checks with the tools of its `mise.toml`.
 
+The maintainers also release each merge to `main` as a version: a tag of this repository, with a Release that lists what the version changes. A repository that wants the checks of one version can name it in place of `main`, as [Use a version](#use-a-version) says.
+
 ### Set up a repository
 
 1. Clone this repository, and run `setup.sh` with the path of the repository:
@@ -94,6 +96,19 @@ repofiles/setup.sh ~/work/lovaizu/telldes
 ```
 
 `setup.sh` puts only each file that differs from its own, and names it. Commit the files that it names.
+
+### Use a version
+
+A repository can run the checks of one version, such as while a newer version stops texts that it isn't ready to rewrite. The [Releases](https://github.com/lovaizu/repofiles/releases) list the versions and what each changes. Each version is below 1.0, so a newer version can change what the checks stop and the settings that they read.
+
+1. In the files that `setup.sh` put, name the tag of the version in place of `main`, such as `v0.8.0`. The versions before v0.8.0 put other files, so name v0.8.0 or a later one:
+
+   - In `lefthook.yml`, the value of `ref`
+   - In `.github/workflows/lint.yml` and `.github/workflows/daily.yml`, the value of `--branch` of the `git clone` command
+1. Commit the files.
+1. Run `lefthook install` in each clone of the repository, so that lefthook fetches the version at once. Name the same version in each clone and worktree, as lefthook deletes the copy of the checks that another of them names.
+
+A later run of `setup.sh` puts `main` again, so name the version again after it.
 
 ## What the checks check
 
@@ -185,5 +200,11 @@ A `.vale.ini` in the repository changes the rules of Vale of the `english` check
 ## Change the checks
 
 A change that the maintainers merge to `main` reaches the checks of every repository at the next run in CI, and before a commit once lefthook fetches `main` again. So merge a change only with the tests of the workflow Tests passing. This repository checks its own texts with the files that `setup.sh` puts, as each other repository does, and the workflow Tests tests the working tree of the checks apart from that.
+
+After each merge, release the merged commit as a version: tag it by [Semantic Versioning](https://semver.org), and create a Release with the notes that GitHub generates from the pull requests since the last version:
+
+```sh
+gh release create v0.8.1 --target "$(git rev-parse origin/main)" --generate-notes
+```
 
 After a change of a tool in `mise.toml`, run `mise lock --platform linux-x64,linux-arm64,macos-arm64,macos-x64`, so that each platform has its sha256 in `mise.lock`.
