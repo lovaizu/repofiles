@@ -12,7 +12,7 @@
               "Commits in turn in a clone and a worktree of one repository each run the whole checks, and neither deletes the copy that the other uses.",
               "A change on main of lovaizu/repofiles reaches the checks of a repository, within an hour before a commit and at once in CI, with no file of the repository rewritten."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
@@ -34,7 +34,9 @@
     "Task 004 stands as made: lint of this pull request ran the new lint.yml on GitHub and passed, so mise-action installs the tools of the clone; tests of a broken mise-action setting or of a run: block stay out, as no one asked for them.",
     "The words of the target solution still say the workflows use lovaizu/repofiles@main; the decision on task 004 replaces that, as a change of the words would drop the stage that steering mark wrote.",
     "setup.sh reads files/ from the commit checked out, not the working tree, as find would put a .DS_Store of macOS or an edit not committed into each repository; a maintainer commits a change of files/ before rerunning setup.sh on this repository.",
-    "Tasks 005 and 006 stand as made without an evaluator: setup.sh reads files/ from HEAD as the old one read its tag, checked by hand against a .DS_Store and an edit not committed, and the comments are rewrapped with no word changed."
+    "Tasks 005 and 006 stand as made without an evaluator: setup.sh reads files/ from HEAD as the old one read its tag, checked by hand against a .DS_Store and an edit not committed, and the comments are rewrapped with no word changed.",
+    "This pull request closes Issue #46. The partial copy that lefthook install can still leave, when a check in another worktree runs during it, goes to lefthook as an issue alone, not a pull request, as the user chose; the user posts it, as the token of the sandbox cannot post outside lovaizu.",
+    "Even once lefthook fixes it, reading main stays, as it was chosen so that no repository rewrites a version."
   ],
   "rn": "0.14.0"
 }
