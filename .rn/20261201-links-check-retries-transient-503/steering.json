@@ -12,7 +12,8 @@
               "GitHub answers 503 because lychee sends it too many requests too fast, so the Daily links job of a repository that failed on 503 passes on each of several runs with the new setting.",
               "A link that's really down still fails the job.",
               "The job stays within a run time that the maintainer accepts."
-            ]
+            ],
+            "stage": "trying"
           },
           {
             "solution": "The links check runs lychee once more, after a pause, on only the links that answered 5xx, until a release of lychee retries 5xx itself.",
@@ -24,15 +25,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "lychee/lychee.toml sets concurrency = 1 and request_interval = \"2s\" under [hosts.\"github.com\"], with a comment that says why, in the style of its other comments.",
-      "kind": "code",
-      "entry": "01-content",
-      "next": "evaluator"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are in English, the language of the repository.",
     "The work closes Issue #47, with its State when done as the goal.",
@@ -40,7 +33,9 @@
     "lychee 0.24.2 doesn't retry a rejected 503 (lycheeverse/lychee#2319); its fix #2324 is merged but in no release yet, and nightly can't be pinned, so neither nightly nor a wait for the release is the way.",
     "The first solution tried is a slower pace for github.com alone, as the user chose to see whether spacing the requests stops the 503s before adding retry code; the retry of 5xx links comes next only if it doesn't.",
     "The setting goes in lychee/lychee.toml of repofiles, which the Daily job gives lychee, so each repository gets it with the next version.",
-    "The user checks the result by releasing a version with the setting, updating a repository that failed on 503 to it, and running its Daily workflow by hand several times."
+    "The user checks the result by releasing a version with the setting, updating a repository that failed on 503 to it, and running its Daily workflow by hand several times.",
+    "No test pins the pace of github.com, though the evaluator found none, as the pace is a trial whose test is the Daily runs of a repository that failed on 503, and a test of the value of a setting would only repeat it.",
+    "Task 001 ends as made, its pace committed, as the one thing the evaluator found more, a test of the pace, is cut."
   ],
   "rn": "0.14.0"
 }

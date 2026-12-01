@@ -1,0 +1,13 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "lychee/lychee.toml sets concurrency = 1 and request_interval = \"2s\" under [hosts.\"github.com\"], with a comment that says why, in the style of its other comments.",
+      "kind": "code",
+      "next": "weigh",
+      "evaluated": 1,
+      "entry": "01-content",
+      "closed": "canceled"
+    }
+  ]
+}
