@@ -1,8 +1,0 @@
-{
- "result": "made",
- "files": [
-  "tests/setup.sh",
-  "tests/consumer.sh",
-  "tests/claude.sh"
- ]
-}
