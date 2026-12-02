@@ -19,14 +19,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: repofiles
+      # The tools of mise.toml of the working tree, which setup.sh needs to
+      # turn on the git hooks, and the tests and the steps below use too.
+      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+        with:
+          version: 2026.11.3
+          working_directory: ${{ github.workspace }}/repofiles
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/repofiles/mise.toml
       # lefthook fetches the checks of main from the URL that setup.sh
       # writes, so the commit is main in this clone, and Git fetches that
-      # URL from this clone.
+      # URL from this clone, in this step, where setup.sh runs lefthook
+      # install, and in the later ones.
       - run: |
           git -C repofiles checkout -q -B main
-          echo "GIT_CONFIG_COUNT=1" >>"$GITHUB_ENV"
-          echo "GIT_CONFIG_KEY_0=url.$GITHUB_WORKSPACE/repofiles.insteadOf" >>"$GITHUB_ENV"
-          echo "GIT_CONFIG_VALUE_0=https://github.com/lovaizu/repofiles" >>"$GITHUB_ENV"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.$GITHUB_WORKSPACE/repofiles.insteadOf" GIT_CONFIG_VALUE_0=https://github.com/lovaizu/repofiles
+          printf '%s\n' "GIT_CONFIG_COUNT=$GIT_CONFIG_COUNT" "GIT_CONFIG_KEY_0=$GIT_CONFIG_KEY_0" "GIT_CONFIG_VALUE_0=$GIT_CONFIG_VALUE_0" >>"$GITHUB_ENV"
           git init -q .
           echo /repofiles/ >>.git/info/exclude
           repofiles/setup.sh .
@@ -34,15 +42,8 @@ jobs:
           cp repofiles/LICENSE .
           git add -A
       # The steps of lint.yml and daily.yml with the working tree in place
-      # of their clone of main: the tools of its mise.toml, which the tests
-      # use too, the checks of lefthook.yml on every file, and the daily
-      # check.
-      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
-        with:
-          version: 2026.11.3
-          working_directory: ${{ github.workspace }}/repofiles
-        env:
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/repofiles/mise.toml
+      # of their clone of main: the checks of lefthook.yml on every file, and
+      # the daily check.
       - run: repofiles/ci.sh
         env:
           NO_COLOR: "1"
