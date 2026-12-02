@@ -45,6 +45,10 @@ for name in $(cd "$dir/repofiles/files" && find . -type f | sed 's|^\./||'); do
 done
 grep -q "ref: main" "$dir/repo/lefthook.yml" ||
   { echo "Failed: the lefthook.yml that setup.sh puts should name main."; failed=1; }
+# The lefthook that mise installs in the repository is the one that the
+# checks pin.
+[ "$(grep '^lefthook = ' "$dir/repo/.config/mise/conf.d/repofiles.toml")" = "$(grep '^lefthook = ' "$here/mise.toml")" ] ||
+  { echo "Failed: .config/mise/conf.d/repofiles.toml should name the lefthook of mise.toml."; failed=1; }
 
 # Each action that a workflow uses is pinned to a full-length commit SHA,
 # as GitHub refuses a run of lovaizu otherwise.

@@ -5,6 +5,11 @@
 # skip: true on the job of a check that this repository doesn't need.
 extends:
   - lefthook-repo.yml
+# The git hooks run lefthook by mise, with the version that
+# .config/mise/conf.d/repofiles.toml names, so that mise installs it on a
+# machine that has none. With the tool named, mise installs it even under a
+# shim of mise, such as herdr, where a plain `mise exec` doesn't.
+lefthook: mise exec lefthook -- lefthook
 # The checks of main, so that each clone and worktree of the repository
 # names the same copy of them. lefthook fetches main again only after an
 # hour, as a fetch before each commit would slow every commit.

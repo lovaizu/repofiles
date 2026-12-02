@@ -16,7 +16,6 @@ Lovaizu repofiles is for you when you keep a lovaizu repository and want its pro
 - Linux or macOS on an x64 or arm64 machine, as `mise.lock` pins the tools of the checks for those machines and for no other: `uname -s` shows `Linux` or `Darwin`.
 - [Git](https://git-scm.com/downloads): `git --version` shows it.
 - [mise](https://mise.jdx.dev/installing-mise.html): `mise --version` shows it.
-- [lefthook](https://lefthook.dev): `lefthook version` shows it.
 - For the Claude Code hook alone, [Claude Code](https://code.claude.com/docs/en/setup) and [`gh`](https://cli.github.com), the command of GitHub, as the hook checks the texts of the `gh` commands that Claude Code runs: `claude --version` and `gh --version` show them.
 
 ## Installation
@@ -37,14 +36,14 @@ The maintainers also release each change of the checks as a version: a tag of th
    repofiles/setup.sh ~/work/lovaizu/telldes
    ```
 
-   `setup.sh` puts `lefthook.yml`, `.github/workflows/lint.yml`, `.github/workflows/daily.yml`, `.claude/settings.json`, and `.claude/hooks/check-texts.sh`. It names each file as it puts the file.
+   `setup.sh` puts `lefthook.yml`, `.config/mise/conf.d/repofiles.toml`, `.github/workflows/lint.yml`, `.github/workflows/daily.yml`, `.claude/settings.json`, and `.claude/hooks/check-texts.sh`. It names each file as it puts the file.
 
 1. If `setup.sh` exits with status 1, it puts no file at all, and prints the cause and its fix. It exits with status 1 in these cases:
 
    - The repository already holds its own copy of one of these files, such as its own `lefthook.yml`. `setup.sh` never overwrites a file that it didn't put, so it names each such file. Move the settings out of each such file, the lefthook settings to `lefthook-repo.yml`. Then delete the file, and run `setup.sh` again.
    - The path isn't the root of a Git repository. Give the path of the directory that holds its `.git`.
 1. Commit the files.
-1. Run `lefthook install` once in each clone of the repository.
+1. Run `mise exec lefthook -- lefthook install` once in each clone of the repository. mise installs [lefthook](https://lefthook.dev) at the version of `.config/mise/conf.d/repofiles.toml` on a machine that has none, such as a new sandbox. The git hooks and the Claude Code hook run it the same way.
 
 ### See that the checks work
 
@@ -106,7 +105,7 @@ A repository can run the checks of one version, such as while a newer version st
    - In `lefthook.yml`, the value of `ref`
    - In `.github/workflows/lint.yml` and `.github/workflows/daily.yml`, the value of `--branch` of the `git clone` command
 1. Commit the files.
-1. Run `lefthook install` in each clone of the repository, so that lefthook fetches the version at once. Name the same version in each clone and worktree, as lefthook deletes the copy of the checks that another of them names.
+1. Run `mise exec lefthook -- lefthook install` in each clone of the repository, so that lefthook fetches the version at once. Name the same version in each clone and worktree, as lefthook deletes the copy of the checks that another of them names.
 
 A later run of `setup.sh` puts `main` again, so name the version again after it.
 

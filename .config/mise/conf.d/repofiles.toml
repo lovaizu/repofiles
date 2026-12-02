@@ -1,0 +1,6 @@
+# setup.sh of lovaizu/repofiles puts this file. To change it, run that
+# setup.sh again, as the README of lovaizu/repofiles says.
+# A file of conf.d, so that a mise.toml of the repository stays its own.
+# The version is that of mise.toml of lovaizu/repofiles.
+[tools]
+lefthook = "2.2.2"
