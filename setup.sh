@@ -53,3 +53,18 @@ for name in "${names[@]}"; do
   printf '%s\n' "$text" >"$target/$name"
   echo "setup.sh: put $name."
 done
+
+# A clone whose git hooks an older lefthook install made skips the checks
+# with no error once lefthook is gone from the PATH, so each run makes the
+# hooks again, and a run in each clone is all that an update needs. lefthook
+# prints its own lines only when it fails, so that a run that changes
+# nothing prints nothing.
+if ! command -v mise >/dev/null; then
+  echo "setup.sh: mise isn't installed, so setup.sh put the files but turned on no git hooks. Fix: install mise as https://mise.jdx.dev/installing-mise.html says, then run setup.sh again." >&2
+  exit 1
+fi
+if ! out="$(cd "$root" && mise exec lefthook -- lefthook install 2>&1)"; then
+  printf '%s\n' "$out" >&2
+  echo "setup.sh: lefthook install failed with the output above, so setup.sh put the files but turned on no git hooks. Fix: remove the cause that it names, then run setup.sh again." >&2
+  exit 1
+fi

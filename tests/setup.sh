@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs setup.sh from a clone of this repository with no tag, on a new
-# repository, again with the same files and with changed ones, and on a
-# repository with a lefthook.yml of its own. The steps of the workflows that
+# repository, which gets git hooks too, again with the same files and with
+# changed ones, and on a repository with a lefthook.yml of its own. The steps of the workflows that
 # it puts run on the new repository with the checks of main. Then a clone
 # and a worktree of a repository that setup.sh set up commit in turn, and
 # each commit must run the whole checks of main, as lefthook in each one
@@ -43,6 +43,10 @@ for name in $(cd "$dir/repofiles/files" && find . -type f | sed 's|^\./||'); do
   cmp -s "$dir/repofiles/files/$name" "$dir/repo/$name" ||
     { echo "Failed: setup.sh should put $name as files/ holds it."; failed=1; }
 done
+# The git hooks run lefthook by mise, as a hook that finds no lefthook
+# skips the checks with no error.
+grep -qF "mise exec lefthook -- lefthook" "$dir/repo/.git/hooks/pre-commit" ||
+  { echo "Failed: setup.sh should turn on git hooks that run lefthook by mise."; failed=1; }
 grep -q "ref: main" "$dir/repo/lefthook.yml" ||
   { echo "Failed: the lefthook.yml that setup.sh puts should name main."; failed=1; }
 # The lefthook that mise installs in the repository is the one that the
@@ -116,9 +120,8 @@ expect 1 "these files are the repository's own, so setup.sh put nothing: lefthoo
 # that the clone and the worktree share is still there and whole, the
 # commit of main.
 git init -q "$dir/clone"
-"$setup" "$dir/clone" >/dev/null || { echo "Failed: setup.sh should set up the clone."; exit 1; }
+"$setup" "$dir/clone" >/dev/null || { echo "Failed: setup.sh should set up the clone and fetch the checks of main."; exit 1; }
 git -C "$dir/clone" add -A
-(cd "$dir/clone" && lefthook install >/dev/null) || { echo "Failed: lefthook install should fetch the checks of main."; exit 1; }
 out="$(git -C "$dir/clone" commit -q -m "Set up the checks" 2>&1)" || { echo "Failed: the commit of the files that setup.sh put should go in, but it printed:"; echo "$out"; exit 1; }
 git -C "$dir/clone" worktree add -q -b work "$dir/worktree"
 remotes="$dir/clone/.git/info/lefthook-remotes"
