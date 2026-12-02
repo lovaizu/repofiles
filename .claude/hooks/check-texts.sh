@@ -28,7 +28,7 @@ fi
 # apart from it, and to Claude Code when lefthook fails.
 err="$(mktemp)" || exit 2
 trap 'rm -f "$err"' EXIT
-if ! out="$(printf '%s\n' "$input" | LEFTHOOK_OUTPUT=execution_out lefthook run claude-code --no-tty --colors off 2>"$err")"; then
+if ! out="$(printf '%s\n' "$input" | LEFTHOOK_OUTPUT=execution_out mise exec lefthook -- lefthook run claude-code --no-tty --colors off 2>"$err")"; then
   {
     echo "The command didn't run: the hook couldn't check its texts, as lefthook run claude-code failed with this output. Fix what it names, and run the command again."
     printf '%s\n' "$out"

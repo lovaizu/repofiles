@@ -101,6 +101,22 @@ expect "gh issue comment 1 --body-file missing.md" "missing.md isn't there befor
 expect "gh pr create --title 'Add it' --body 'Read [the steps](setup.md).'"
 [ -z "$(find . -maxdepth 1 -name '.claude-code.*')" ] || { echo "Failed: the hook should delete the copies of the texts."; failed=1; }
 
+# A machine with no lefthook on PATH, such as a new sandbox, still checks
+# the texts, as the hook runs the lefthook of .config/mise/conf.d/ by mise,
+# even under a shim of mise, such as herdr, which sets __MISE_SHIM.
+nolefthook=""
+IFS=: read -ra parts <<<"$PATH"
+for part in "${parts[@]}"; do
+  [ -x "$part/lefthook" ] || nolefthook="$nolefthook${nolefthook:+:}$part"
+done
+if PATH="$nolefthook" command -v lefthook >/dev/null; then
+  echo "Failed: the test should run the hook with no lefthook on PATH, but PATH still has one."; failed=1
+else
+  out="$(jq -n --arg command "gh pr create --title 'Add it' --body 'Use a tool, e.g. Vale.'" '{tool_name: "Bash", tool_input: {command: $command}}' | PATH="$nolefthook" __MISE_SHIM=1 sh -c "$hook" 2>&1)"
+  grep -qF "Google.Latin (error)" <<<"$out" ||
+    { echo "Failed: the hook should check the texts with no lefthook on PATH, but it printed:"; echo "$out"; failed=1; }
+fi
+
 # The hook runs prose.sh with the bash on PATH, as the pre-commit jobs do
 # with runner: bash. /bin/bash of macOS is bash 3.2, which has no mapfile.
 mkdir "$dir/bin"
