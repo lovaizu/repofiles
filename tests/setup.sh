@@ -1,7 +1,8 @@
 #!/bin/bash
 # Runs setup.sh from a clone of this repository with no tag, on a new
 # repository, which gets git hooks too, again with the same files and with
-# changed ones, and on a repository with a lefthook.yml of its own. The steps of the workflows that
+# changed ones, on a repository with a lefthook.yml of its own, and on one
+# that keeps a lock of mise. The steps of the workflows that
 # it puts run on the new repository with the checks of main. Then a clone
 # and a worktree of a repository that setup.sh set up commit in turn, and
 # each commit must run the whole checks of main, as lefthook in each one
@@ -113,6 +114,18 @@ printf 'remotes: []\n' >"$dir/own/lefthook.yml"
 expect 1 "these files are the repository's own, so setup.sh put nothing: lefthook.yml." "$setup" "$dir/own"
 [ "$(cat "$dir/own/lefthook.yml")" = "remotes: []" ] && [ ! -e "$dir/own/.claude" ] ||
   { echo "Failed: setup.sh should change nothing in a repository with a lefthook.yml of its own."; failed=1; }
+
+# In a repository that keeps a lock of mise, setup.sh writes lefthook into
+# the lock, so mise install, as in a clone, changes no file.
+git init -q "$dir/locked"
+mkdir -p "$dir/locked/.config/mise"
+{ echo "[tools]"; grep '^jq = ' "$here/mise.toml"; } >"$dir/locked/.config/mise/config.toml"
+(cd "$dir/locked" && mise lock --platform linux-x64,linux-arm64,macos-arm64,macos-x64 >/dev/null 2>&1) ||
+  { echo "Failed: mise lock should write the lock of the repository."; failed=1; }
+expect 0 "put .config/mise/mise.lock." "$setup" "$dir/locked"
+git -C "$dir/locked" add -A
+out="$(cd "$dir/locked" && mise install 2>&1)" && git -C "$dir/locked" diff --quiet ||
+  { echo "Failed: mise install should change no file after setup.sh, but it printed:"; echo "$out"; echo "and git diff shows:"; git -C "$dir/locked" diff; failed=1; }
 
 # A clone and its worktree commit in turn. In each turn, a commit with a
 # finding of each check stops with the findings, so each check ran whole,

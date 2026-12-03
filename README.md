@@ -36,14 +36,14 @@ The maintainers also release each change of the checks as a version: a tag of th
    repofiles/setup.sh ~/work/lovaizu/telldes
    ```
 
-   `setup.sh` puts `lefthook.yml`, `.config/mise/conf.d/repofiles.toml`, `.github/workflows/lint.yml`, `.github/workflows/daily.yml`, `.claude/settings.json`, and `.claude/hooks/check-texts.sh`. It names each file as it puts the file. Then it turns on the git hooks of the repository with `lefthook install`, which mise runs at the version of `.config/mise/conf.d/repofiles.toml`, and installs on a machine that has none, such as a new sandbox. The git hooks and the Claude Code hook run lefthook the same way.
+   `setup.sh` puts `lefthook.yml`, `.config/mise/conf.d/repofiles.toml`, `.github/workflows/lint.yml`, `.github/workflows/daily.yml`, `.claude/settings.json`, and `.claude/hooks/check-texts.sh`. It names each file as it puts the file. Then it turns on the git hooks of the repository with `lefthook install`, which mise runs at the version of `.config/mise/conf.d/repofiles.toml`, and installs on a machine that has none, such as a new sandbox. The git hooks and the Claude Code hook run lefthook the same way. Where the repository keeps `.config/mise/mise.lock` or sets `lockfile = true` for mise, `setup.sh` writes lefthook into that lock with `mise install lefthook`, and names the lock, so that `mise install` in a clone of the repository changes no file.
 
 1. If `setup.sh` exits with status 1, it puts no file at all, and prints the cause and its fix. It exits with status 1 in these cases:
 
    - The repository already holds its own copy of one of these files, such as its own `lefthook.yml`. `setup.sh` never overwrites a file that it didn't put, so it names each such file. Move the settings out of each such file, the lefthook settings to `lefthook-repo.yml`. Then delete the file, and run `setup.sh` again.
    - The path isn't the root of a Git repository. Give the path of the directory that holds its `.git`.
 
-   If mise is missing or `lefthook install` fails, `setup.sh` exits with status 1 after it puts the files, and prints the cause and its fix.
+   If mise is missing, or `mise install lefthook` or `lefthook install` fails, `setup.sh` exits with status 1 after it puts the files, and prints the cause and its fix.
 1. Commit the files.
 1. In each other clone of the repository, such as one on another machine, pull the commit, and run `setup.sh` with the path of that clone, which turns on its git hooks.
 
