@@ -63,6 +63,19 @@ if ! command -v mise >/dev/null; then
   echo "setup.sh: mise isn't installed, so setup.sh put the files but turned on no git hooks. Fix: install mise as https://mise.jdx.dev/installing-mise.html says, then run setup.sh again." >&2
   exit 1
 fi
+# mise install writes the lefthook of .config/mise/conf.d/repofiles.toml
+# into .config/mise/mise.lock, if the repository keeps that lock or sets
+# lockfile = true, so setup.sh runs it here, and the repository commits the
+# lock with the files. Then mise install in a clone changes no file. mise
+# exec, which runs lefthook below, doesn't write the lock.
+lock="$root/.config/mise/mise.lock"
+before="$(cat "$lock" 2>/dev/null || true)"
+if ! out="$(cd "$root" && mise install lefthook 2>&1)"; then
+  printf '%s\n' "$out" >&2
+  echo "setup.sh: mise install lefthook failed with the output above, so setup.sh put the files but turned on no git hooks. Fix: remove the cause that it names, then run setup.sh again." >&2
+  exit 1
+fi
+[ "$(cat "$lock" 2>/dev/null || true)" = "$before" ] || echo "setup.sh: put .config/mise/mise.lock."
 if ! out="$(cd "$root" && mise exec lefthook -- lefthook install 2>&1)"; then
   printf '%s\n' "$out" >&2
   echo "setup.sh: lefthook install failed with the output above, so setup.sh put the files but turned on no git hooks. Fix: remove the cause that it names, then run setup.sh again." >&2
