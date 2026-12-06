@@ -1,4 +1,0 @@
-{
-  "result": "point",
-  "point": "The steering expects the check of English to stop the word leverage, but of ai-tells v1.37.0 only its rule OverusedVocabularyVerbs finds that word, as a verb, along with navigate, showcase, harness, embark, foster and spearhead, and none of the three chosen rules does. Should the checks of English run OverusedVocabularyVerbs as a fourth rule of words? I recommend running it, as it is a list of words like the other three, a trial of the four rules found no finding in any English Markdown file of this repository, and without it a text that says leverage passes the check that the user plans to try."
-}
