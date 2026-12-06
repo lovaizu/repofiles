@@ -61,6 +61,20 @@ expect 0 "" "Google.Latin (suggestion)"
 printf 'pre-commit:\n  jobs:\n    - name: english\n      glob: "*.py"\n    - name: japanese\n      skip: true\n' >lefthook-repo.yml
 git add lefthook-repo.yml
 expect 0 "Vale on README.md" "Vale on tool.py:" "Google.Latin (suggestion)"
+# With either matcher of glob, a check whose job has no glob in
+# lefthook-repo.yml reads the Markdown files of each directory, each once.
+mkdir -p docs/guide
+cp README.md docs/guide/start.md
+for matcher in gobwas doublestar; do
+  printf 'glob_matcher: %s\npre-commit:\n  jobs:\n    - name: japanese\n      skip: true\n' "$matcher" >lefthook-repo.yml
+  git add lefthook-repo.yml docs
+  expect 0 "" "Vale on README.md:" "Vale on docs/guide/start.md:"
+  for file in README.md docs/guide/start.md; do
+    count="$("$here/ci.sh" 2>&1 | grep -cF "Vale on $file:")"
+    [ "$count" -eq 1 ] || { echo "Failed: with $matcher, ci.sh should check $file once, not $count times."; failed=1; }
+  done
+done
+git rm -rq docs
 printf 'pre-commit:\n  jobs:\n    - name: japanese\n      skip: true\n' >lefthook-repo.yml
 git add lefthook-repo.yml
 # A commit runs the checks: a finding stops it, and a clean text goes in.

@@ -36,9 +36,13 @@ cd -P . || exit 1
 # them out. A repository can hold no file of its own at those paths, but
 # .claude/settings.json, whose settings hold no prose either.
 mapfile -t shared < <(cd "$here/files" && find . -type f | sed 's|^\./||')
+# lefthook gives a file once for each pattern of the glob that gets it.
 given=()
+declare -A seen=()
 for file in "$@"; do
   for name in "${shared[@]}"; do [ "$file" != "$name" ] || continue 2; done
+  [ -z "${seen[$file]+x}" ] || continue
+  seen[$file]=1
   given+=("$file")
 done
 "$check" ${given[@]+"${given[@]}"}

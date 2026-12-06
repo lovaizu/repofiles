@@ -7,15 +7,18 @@ extends:
   - lefthook-repo.yml
 # The default glob of each check is here, not in the remote configs:
 # lefthook applies lefthook.yml, then extends, then remotes, so
-# lefthook-repo.yml can change only what this file sets.
+# lefthook-repo.yml can change only what this file sets. It has two
+# patterns, as lefthook-repo.yml may set glob_matcher: *.md misses the
+# subdirectories with doublestar, and **/*.md misses the root with the
+# default matcher.
 pre-commit:
   jobs:
     - name: english
-      glob: "*.md"
+      glob: ["*.md", "**/*.md"]
     - name: japanese
-      glob: "*.md"
+      glob: ["*.md", "**/*.md"]
     - name: links
-      glob: "*.md"
+      glob: ["*.md", "**/*.md"]
 # The git hooks run lefthook by mise, with the version that
 # .config/mise/conf.d/repofiles.toml names, so that mise installs it on a
 # machine that has none. With the tool named, mise installs it even under a
