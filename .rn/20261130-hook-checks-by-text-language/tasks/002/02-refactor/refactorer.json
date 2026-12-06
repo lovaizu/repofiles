@@ -1,8 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "claude.sh",
-    "lib/paths.sh",
-    "textlint/language.mjs"
-  ]
-}

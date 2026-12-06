@@ -1,9 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "claude.sh",
-    "tests/claude.sh",
-    "README.md",
-    "claude-code.yml"
-  ]
-}

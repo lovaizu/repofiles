@@ -1,1 +1,0 @@
-README.md line 104 says the other rules of ai-tells, which don't run, are on metaphor and the shape of a sentence, but they also look at puffery, punctuation such as em dashes, and closing pleasantries, so the README undersells what is left out.

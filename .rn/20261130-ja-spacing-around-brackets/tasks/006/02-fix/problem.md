@@ -1,1 +1,0 @@
-A space around a bracket in the alt text of an image, such as `![画像は 「ファイル」 に書く](x.png)`, gets no finding, though the README says the rule reads any part of the text. Make the rule read the alt text of an image, inline and by reference, so that each such space gets one finding at its place in the file, with a test case, and keep each finding that the rule gives now.
