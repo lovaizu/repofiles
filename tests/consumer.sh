@@ -56,6 +56,13 @@ rm steps.md
 # A .vale.ini of the repository changes the checks.
 printf '[*]\nGoogle.Latin = suggestion\n' >.vale.ini
 expect 0 "" "Google.Latin (suggestion)"
+# The glob of a job in lefthook-repo.yml sets the files of its check, in
+# place of the Markdown files.
+printf 'pre-commit:\n  jobs:\n    - name: english\n      glob: "*.py"\n    - name: japanese\n      skip: true\n' >lefthook-repo.yml
+git add lefthook-repo.yml
+expect 0 "Vale on README.md" "Vale on tool.py:" "Google.Latin (suggestion)"
+printf 'pre-commit:\n  jobs:\n    - name: japanese\n      skip: true\n' >lefthook-repo.yml
+git add lefthook-repo.yml
 # A commit runs the checks: a finding stops it, and a clean text goes in.
 lefthook install >/dev/null
 run=(git commit -q -m "Add the README")
