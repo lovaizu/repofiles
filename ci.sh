@@ -1,10 +1,7 @@
 #!/bin/bash
-# The checks that lint.yml runs on every file of the repository in the
-# current directory. lefthook fetches the remotes of lefthook.yml only when
-# it installs the hooks, so ci.sh installs them first. A run with no job
-# would pass and check nothing, so ci.sh fails when pre-commit has no job
-# that runs prose.sh, other than those that the repository turns off with
-# skip: true.
+# lefthook fetches the remotes of lefthook.yml only when it installs the
+# hooks, so ci.sh installs them first. A run with no job that is on would
+# pass and check nothing, so ci.sh fails then.
 set -euo pipefail
 lefthook install
 jobs="$(lefthook dump --format json | jq '[.["pre-commit"].jobs // [] | .[] | select(.script == "prose.sh" and .skip != true)] | length')"

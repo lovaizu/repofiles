@@ -1,6 +1,3 @@
-# The tests of the working tree of the checks. They don't check the texts
-# of this repository: lint.yml and daily.yml do, with the files that
-# setup.sh puts, as in each other repository.
 name: Tests
 
 on: push
@@ -41,9 +38,8 @@ jobs:
           printf '# Tools\n\nRead [the license](LICENSE).\n' >README.md
           cp repofiles/LICENSE .
           git add -A
-      # The steps of lint.yml and daily.yml with the working tree in place
-      # of their clone of main: the checks of lefthook.yml on every file, and
-      # the daily check.
+      # The steps of lint.yml and daily.yml, with the working tree in place
+      # of their clone of main.
       - run: repofiles/ci.sh
         env:
           NO_COLOR: "1"

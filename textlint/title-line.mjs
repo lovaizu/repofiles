@@ -1,10 +1,5 @@
-// Finds the title of the front matter of a Markdown file, as
-// front-matter-title.mjs finds it for textlint, and writes it as JSON:
-// {line, value}, or nothing where the file has no such title. lib/lib.sh
-// gives Vale the title as a heading at that line, as Vale reads the title
-// of the front matter as plain text, which no heading rule reads.
-//
-// Usage: node title-line.mjs <node_modules> <file>
+// Vale reads the title of the front matter as plain text, which no heading
+// rule reads, so lib/lib.sh gives Vale the title as a heading at its line.
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";

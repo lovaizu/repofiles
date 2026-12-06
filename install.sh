@@ -1,13 +1,9 @@
 #!/bin/bash
-# Installs what the checks run: the tools of mise.toml, by mise with the
-# sha256 of mise.lock, and textlint and its rules, by npm with the
-# integrity of textlint/package-lock.json. It does nothing more where all
-# of these are already in place, so prose.sh runs it before each check.
+# install.sh does nothing where all is already in place, so prose.sh runs
+# it before each check.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$root/lib/paths.sh"
-# A failure below that this file doesn't name has a cause that install.sh
-# doesn't know, after all that the command printed.
 trap 'echo "install.sh: a command above failed, for a cause that install.sh doesn'"'"'t know. Fix: run $root/install.sh again. If it still fails, report it with what it printed in an issue of $issues." >&2' ERR
 
 if ! command -v mise >/dev/null; then

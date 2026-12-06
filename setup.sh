@@ -1,11 +1,8 @@
 #!/bin/bash
-# Puts the files of files/ into the repository at the path given, or updates
-# them there, as the commit that this clone has checked out holds them. Both
-# the list of files and their content come from that commit, so the two
-# never disagree, and no stray file of the working tree, such as a .DS_Store
-# of macOS or an edit not committed, goes into the repository. The files
-# name the main branch of lovaizu/repofiles, not a version, so setup.sh runs
-# from a checkout of any commit, and the repository runs the newest checks.
+# Both the list of files and their content come from the commit that this
+# clone has checked out, so the two never disagree, and no stray file of
+# the working tree, such as a .DS_Store of macOS or an edit not committed,
+# goes into the repository.
 # setup.sh replaces only a file that starts with the same first line as its
 # own, so it never overwrites a file of the repository.
 set -euo pipefail
@@ -23,7 +20,6 @@ if ! root="$(cd "$target" 2>/dev/null && pwd -P)" || [ "$(git -C "$root" rev-par
 fi
 commit="$(git -C "$here" rev-parse HEAD)"
 
-# Prints file $1 of files/ as the commit holds it.
 render() {
   git -C "$here" show "$commit:files/$1"
 }
@@ -54,20 +50,14 @@ for name in "${names[@]}"; do
   echo "setup.sh: put $name."
 done
 
-# A clone whose git hooks an older lefthook install made skips the checks
-# with no error once lefthook is gone from the PATH, so each run makes the
-# hooks again, and a run in each clone is all that an update needs. lefthook
-# prints its own lines only when it fails, so that a run that changes
-# nothing prints nothing.
+# lefthook prints its own lines only when it fails, so that a run that
+# changes nothing prints nothing.
 if ! command -v mise >/dev/null; then
   echo "setup.sh: mise isn't installed, so setup.sh put the files but turned on no git hooks. Fix: install mise as https://mise.jdx.dev/installing-mise.html says, then run setup.sh again." >&2
   exit 1
 fi
-# mise install writes the lefthook of .config/mise/conf.d/repofiles.toml
-# into .config/mise/mise.lock, if the repository keeps that lock or sets
-# lockfile = true, so setup.sh runs it here, and the repository commits the
-# lock with the files. Then mise install in a clone changes no file. mise
-# exec, which runs lefthook below, doesn't write the lock.
+# mise install runs here to write the lock, as the README says, since mise
+# exec, which runs lefthook below, doesn't write it.
 lock="$root/.config/mise/mise.lock"
 before="$(cat "$lock" 2>/dev/null || true)"
 if ! out="$(cd "$root" && mise install lefthook 2>&1)"; then

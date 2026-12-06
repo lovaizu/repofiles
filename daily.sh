@@ -1,9 +1,6 @@
 #!/bin/bash
-# The daily check that its argument names, which daily.yml runs on the
-# repository in the current directory. links checks all the links of the
-# files that the links job of lefthook.yml reads, and fails on a
-# finding, as the README says. lefthook fetches the remotes of lefthook.yml
-# only when it installs the hooks, so daily.sh installs them first.
+# lefthook fetches the remotes of lefthook.yml only when it installs the
+# hooks, so daily.sh installs them first.
 set -euo pipefail
 
 if [ "${1:-}" != links ]; then

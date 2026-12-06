@@ -1,25 +1,9 @@
-// The textlint settings that the checks use. The Japanese check uses the
-// defaults of .textlintrc.json, with the settings of the repository laid
-// over them. textlint reads only one settings file, so the checks give it
-// this one. The English check uses english.json alone, as the settings of a
-// repository are for the rules of Japanese: merged into english.json, they
-// would turn those rules on for English.
-//
-// It finds the settings of the repository as textlint itself does, from a
-// directory up, but only up to the root of the repository, as a settings
-// file outside it belongs to another repository: in each directory,
-// .textlintrc.cjs, .textlintrc.js, .textlintrc.json, .textlintrc.yaml,
-// .textlintrc.yml and .textlintrc, then the field textlint of
-// package.json. The settings of
-// the repository change only what they name: an object merges key by key,
-// an array adds its items, true turns on a rule with the options of the
-// defaults, and any other value takes the place of the default. A rule is
-// the same by its short name and by the name of its package.
+// textlint reads only one settings file, so the checks merge the settings
+// of the repository into their defaults and give textlint the merged ones.
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 
-// Reads file $file by function $read, and fails where the file isn't valid.
 function parse(file, read) {
   try {
     return read(fs.readFileSync(file, "utf8"));
@@ -28,10 +12,10 @@ function parse(file, read) {
   }
 }
 
-// Finds the settings of the repository from directory $dir up to the root
-// of the repository, $root, with the function $require that loads the
-// modules of textlint. A JavaScript file runs to make its settings, so the
-// checks can't merge it. textlint reads .textlintrc as JSON or YAML.
+// The search stops at the root of the repository, as a settings file
+// outside it belongs to another repository. A JavaScript file runs to make
+// its settings, so the checks can't merge it. textlint reads .textlintrc as
+// JSON or YAML.
 function find(require, dir, root) {
   const JSON5 = require("json5");
   const yaml = require("js-yaml");
@@ -95,10 +79,6 @@ const loadPreset = (require, key) => {
   return loaded.default || loaded;
 };
 
-// Returns the settings of the Japanese check for the node_modules of
-// textlint, $modules, the directory $start where the search begins, and the
-// root of the repository, $root, where it ends: {config, source}. source is
-// the settings file of the repository, if any.
 export function japaneseSettings(modules, start, root) {
   const require = createRequire(path.join(path.resolve(modules), "x.js"));
   // A preset that the defaults turn on with `true` gets its own settings of
@@ -112,9 +92,8 @@ export function japaneseSettings(modules, start, root) {
   return { config, source: found ? found.file : "" };
 }
 
-// Returns the settings of the English check, those of english.json alone,
-// as {config, source}, with source empty, as no file of the repository
-// gives any of them.
+// The settings of a repository are for the rules of Japanese: merged into
+// english.json, they would turn those rules on for English.
 export function englishSettings() {
   return { config: JSON.parse(fs.readFileSync(new URL("english.json", import.meta.url), "utf8")), source: "" };
 }

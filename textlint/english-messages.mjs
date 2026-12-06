@@ -1,20 +1,12 @@
-// The English message of each finding of no-ai-list-formatting and
-// no-ai-emphasis-patterns of @textlint-ja/textlint-rule-preset-ai-writing,
-// which reports only in Japanese, by the shape of its Japanese message.
-// The shapes are those of version 1.7.2, which textlint/package.json pins.
+// The shapes are those of the messages of version 1.7.2 of
+// @textlint-ja/textlint-rule-preset-ai-writing, which textlint/package.json
+// pins.
 
-// The shape of a Japanese message that ends as the preset ends each finding
-// of a form that can seem mechanical, with $subject, the source of a regular
-// expression, before that end, and the English end of such a message.
 const mechanical = (subject) => new RegExp(`^${subject}は機械的な印象を与える可能性があります。より自然な表現を検討してください。$`, "u");
 const mechanicalEnd = "can seem mechanical. Consider a more natural phrasing.";
 
-// The English name of each separator that the preset names in a message of
-// a list item with bold text.
 const separators = { コロン: "colon", ハイフン: "hyphen", ダッシュ: "dash" };
 
-// Each shape of a Japanese message, with the function that gives its
-// English message from the parts that the shape captures.
 const shapes = [
   [
     mechanical(String.raw`リストアイテムで強調（\*\*）と(コロン|ハイフン|ダッシュ)（(.+)）の組み合わせ`),
@@ -43,10 +35,6 @@ const shapes = [
   ],
 ];
 
-// Gives the English message of the Japanese message $message of a finding,
-// or $message itself where it has none of the shapes, such as a message
-// that a new version of the preset changed, or one that names a separator
-// other than a colon, a hyphen or a dash.
 export function englishMessage(message) {
   for (const [shape, english] of shapes) {
     const match = message.match(shape);

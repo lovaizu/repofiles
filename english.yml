@@ -1,6 +1,5 @@
-# The English check that a repository gets when its lefthook.yml names this
-# repository in remotes, with english.yml in configs. A job runs in the root
-# of that repository, and its script comes from .lefthook/ of this one.
+# A job runs in the root of the repository whose lefthook.yml names this
+# one in remotes, and its script comes from .lefthook/ of this one.
 # No glob here: files/lefthook.yml sets it, as its comment says why.
 pre-commit:
   jobs:

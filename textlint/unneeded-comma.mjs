@@ -1,14 +1,6 @@
-// The textlint rule ja-no-unneeded-comma, which finds a comma (、) right
-// after a particle, wherever it stands in a sentence. A comma marks a break
-// after a predicate, a noun, a conjunction or an adverb, as in
-// 設定ファイルを読み込み、ポートを決定する and 速い、ただし高い. A particle
-// ties its word to what follows, so a comma after it marks no break. Where
-// the sentence reads badly without the comma, the writer rewrites the
+// Where a sentence reads badly without the comma, the writer rewrites the
 // sentence instead of keeping the comma, so the rule has no exception that
 // a writer would have to learn. Issue #15 holds the problem.
-//
-// check.mjs loads the rule with the modules of textlint: the default
-// export takes the function require of those modules, and returns the rule.
 
 const opens = /[「『（(［\[【〈《]/g;
 const closes = /[」』）)］\]】〉》]/g;
@@ -32,10 +24,9 @@ export default (require) => {
   const { StringSource } = require("textlint-util-to-string");
   return (context) => {
     const { Syntax, RuleError, report, locator } = context;
-    // Finds each comma right after a particle in the text of $node, which
-    // holds only inline nodes. A heading, such as the title of the front
-    // matter that front-matter-title.mjs gives as one, and a cell of a
-    // table hold text as a paragraph does, and none of them holds another.
+    // A heading, such as the title of the front matter that
+    // front-matter-title.mjs gives as one, and a cell of a table hold only
+    // inline nodes, as a paragraph does, and none of them holds another.
     async function check(node) {
       const sentences = splitAST(reachNext(node, Syntax.Break)).children.filter((child) => child.type === SentenceSplitterSyntax.Sentence);
       for (const sentence of sentences) {

@@ -1,12 +1,7 @@
 #!/bin/bash
-# The Claude Code hook, which lefthook runs as the job claude-code before
-# each `gh issue` and `gh pr` command, with the input of Claude Code on
-# stdin. It gives the title, body and comment of the command, which never
-# go into a commit, to prose.sh with the check of the language of each
-# text, english or japanese, and denies the command when a check fails. A
-# text that the hook can't read before the command runs fails too, as the
-# checks never pass what they didn't check. Its arguments are the
-# glob=language pairs of args of the job claude-code in lefthook-repo.yml.
+# The texts of a gh command never go into a commit, so no pre-commit check
+# reads them. A text that the hook can't read before the command runs
+# fails, as the checks never pass what they didn't check.
 set -uo pipefail
 here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 root="$here"
@@ -15,10 +10,8 @@ input="$(cat)"
 "$here/install.sh" >&2 || exit 1
 eval "$(mise -C "$here" env -s bash)"
 
-# A repository names the language of a --body-file text by its path, such as
-# docs/ja/**=japanese, where the main language of the text would give the
-# other check. A pair that the hook can't read would leave a text with the
-# check that the repository didn't mean, so the hook checks no text.
+# A pair that the hook can't read would leave a text with the check that
+# the repository didn't mean, so the hook checks no text.
 globs=()
 glob_languages=()
 for pair in "$@"; do
@@ -34,10 +27,6 @@ for pair in "$@"; do
 done
 # lefthook runs the job at the root of the repository.
 repo="$(pwd -P)"
-# Prints the language that the first glob that matches the path of file $1
-# names, or nothing. A glob reads the path from the root of the repository,
-# with * that matches / too, and no glob matches a file outside the
-# repository.
 named_language() {
   local real relative i
   real="$(cd "$(dirname "$1")" && pwd -P)/${1##*/}"
@@ -62,9 +51,6 @@ work="$(mktemp -d "$PWD/.claude-code.XXXXXX")" || exit 1
 trap 'rm -rf "$work"' EXIT
 files=()
 whats=()
-# The language of each text, which a glob names, or "" until
-# textlint/language.mjs finds it, with the index and the file of each such
-# text.
 languages=()
 unnamed=()
 unnamed_files=()
@@ -72,9 +58,8 @@ reason=""
 while IFS= read -r item; do
   what="$(jq -r .what <<<"$item")"
   file="$(jq -r '.file // empty' <<<"$item")"
-  # GitHub shows a title as the heading of its page, and reads a body as
-  # Markdown. So the checks read a title as a heading, which needs no
-  # period, as each heading rule reads it.
+  # GitHub reads a body as Markdown. A title, which needs no period, goes to
+  # the checks as a heading, for the reason that the README gives.
   path="${work##*/}/${#files[@]}.md"
   heading=""
   language=""
@@ -93,13 +78,10 @@ while IFS= read -r item; do
   languages+=("$language")
 done < <(jq -c '.[]' <<<"$texts")
 
-# Each text that no glob names gets the check of its main language, by
-# textlint/language.mjs, whichever repository the command posts it to, as
-# the language of a repository needn't be that of its Issues and pull
-# requests. The settings of the jobs, such as skip, are for the files of the
-# repository. GitHub reads a relative link of a text from the page of the
-# text, not from the copy that the hook checks, so no text gets the links
-# check.
+# The main language of a text picks its check, not the repository, as the
+# language of a repository needn't be that of its Issues and pull requests.
+# GitHub reads a relative link of a text from the page of the text, not
+# from the copy that the hook checks, so no text gets the links check.
 if [ "${#unnamed[@]}" -gt 0 ]; then
   # The languages come from stdout alone, one line for each text, as Node
   # writes a warning, such as of a deprecation, to stderr, which would put a
