@@ -5,6 +5,19 @@
 # skip: true on the job of a check that this repository doesn't need.
 extends:
   - lefthook-repo.yml
+# The files of each check of the remotes: the Markdown files, the files that
+# people read and the prompts, which the checks are for. lefthook applies
+# lefthook.yml, then extends, then remotes, so a glob of a remote config
+# would win over the glob of lefthook-repo.yml. So the remote configs set no
+# glob, and lefthook-repo.yml changes the one that this file sets.
+pre-commit:
+  jobs:
+    - name: english
+      glob: "*.md"
+    - name: japanese
+      glob: "*.md"
+    - name: links
+      glob: "*.md"
 # The git hooks run lefthook by mise, with the version that
 # .config/mise/conf.d/repofiles.toml names, so that mise installs it on a
 # machine that has none. With the tool named, mise installs it even under a
