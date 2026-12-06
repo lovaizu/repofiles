@@ -1,9 +1,7 @@
 # setup.sh of lovaizu/repofiles puts this file. To change it, run that
 # setup.sh again, as the README of lovaizu/repofiles says.
-# The Claude Code hook of .claude/settings.json, before each Bash command.
-# For a command that may hold `gh issue` or `gh pr`, it runs the job
-# claude-code of lefthook.yml on the input of Claude Code, and prints only
-# the decision of the job, as lefthook prints lines of its own around it.
+# The hook prints only the decision of the job claude-code, as lefthook
+# prints lines of its own around it.
 # Claude Code stops a command when a hook exits 2, so a command whose texts
 # lefthook couldn't check doesn't run.
 # settings.json runs this hook once for each command, with no if. Claude
@@ -12,12 +10,11 @@
 # of lefthook at once in one repository fail while one of them fetches a
 # new version of the checks.
 input="$(cat)"
-# A command that holds no gh, or neither issue nor pr, posts no text, so it
-# runs at once. The test reads the command as Claude Code gives it, a JSON
-# string, without the quotes, backslashes, $ and backticks that the shell
-# joins a word across, so it finds gh in each form that claude.sh reads,
-# such as 'g'h or g$'h'. A backslash at the end of a line, \\\n in JSON,
-# joins two lines. A command that the test can't find goes to the checks.
+# The test reads the command as Claude Code gives it, a JSON string,
+# without the quotes, backslashes, $ and backticks that the shell joins a
+# word across, so it finds gh in each form that claude.sh reads, such as
+# 'g'h or g$'h'. A backslash at the end of a line, \\\n in JSON, joins
+# two lines. A command that the test can't find goes to the checks.
 re='"command"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)"'
 if [[ $input =~ $re ]] && [[ ${input#*\"command\"} != *\"command\"* ]]; then
   cmd="${BASH_REMATCH[1]//\\\\\\n/}"

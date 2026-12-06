@@ -1,6 +1,6 @@
 # setup.sh of lovaizu/repofiles puts this file. To change it, run that
 # setup.sh again, as the README of lovaizu/repofiles says.
-# The checks that run each day, apart from lint.yml: GitHub turns off a
+# The daily checks have a workflow apart from lint.yml: GitHub turns off a
 # scheduled workflow of a public repository after 60 days with no activity,
 # and a push doesn't turn it back on, so a schedule in lint.yml would turn
 # off the checks of each push with it.
@@ -17,18 +17,16 @@ permissions:
   contents: read
 
 jobs:
-  # All the links of the files of the links check of lefthook.yml, as a
-  # site outside the repository can stop answering on any day.
+  # All the links each day, as a site outside the repository can stop
+  # answering on any day.
   links:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # The checks of main of lovaizu/repofiles, the commit that lefthook.yml
-      # names. A clone, not uses: lovaizu/repofiles@main, as GitHub requires
-      # each action pinned to a full-length commit SHA, and a SHA would be a
+      # A clone, not uses: lovaizu/repofiles@main, as GitHub requires each
+      # action pinned to a full-length commit SHA, and a SHA would be a
       # version to rewrite in each repository.
       - run: git clone -q --depth 1 --branch main https://github.com/lovaizu/repofiles "$RUNNER_TEMP/repofiles"
-      # The tools of the checks, as the mise.toml of that commit pins them.
       - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
         with:
           version: 2026.11.3

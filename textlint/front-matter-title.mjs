@@ -1,21 +1,9 @@
-// The textlint plugin that reads Markdown as the Markdown plugin of
-// textlint does, and gives the title of the front matter to each rule as
-// a heading, at its place in the file. The Markdown plugin puts the whole
-// front matter into one Yaml node, which no rule reads, so a rule would
-// pass any title.
+// The Markdown plugin of textlint puts the whole front matter into one Yaml
+// node, which no rule reads, so a rule would pass any title.
 //
-// It reads only a title of YAML front matter on one line, quoted or not,
-// whose text is the value that YAML gives: a title on more lines, or with
-// an escape or a comment, has no one place in the file for each character.
-//
-// check.mjs loads the plugin with the modules of textlint: the default
-// export takes the function require of those modules and the Markdown
-// plugin of textlint, and returns the plugin. title-line.mjs finds the
-// same title for Vale, with findTitle.
-
-// Finds the title in text $text, whose tree from the Markdown plugin is
-// $ast, with the js-yaml module $yaml. Returns the Header that holds the
-// title as a Str, or nothing.
+// It reads only a title on one line whose text is the value that YAML
+// gives: a title on more lines, or with an escape or a comment, has no one
+// place in the file for each character.
 export function findTitle(yaml, text, ast) {
   const front = ast.children[0];
   if (front?.type !== "Yaml") return;

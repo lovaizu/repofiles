@@ -1,4 +1,3 @@
-# Gives Vale the comments of a TOML file, its prose.
 engine: tree-sitter
 scopes:
   - expr: (comment)+ @comment

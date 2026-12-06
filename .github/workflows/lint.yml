@@ -9,19 +9,16 @@ permissions:
   contents: read
 
 jobs:
-  # The checks of lefthook.yml on every file, as they run before each
-  # commit. They catch a change from a clone without the hooks, or from
-  # GitHub itself.
+  # The checks of lefthook.yml run here too, on every file, to catch a
+  # change from a clone without the hooks, or from GitHub itself.
   lint:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # The checks of main of lovaizu/repofiles, the commit that lefthook.yml
-      # names. A clone, not uses: lovaizu/repofiles@main, as GitHub requires
-      # each action pinned to a full-length commit SHA, and a SHA would be a
+      # A clone, not uses: lovaizu/repofiles@main, as GitHub requires each
+      # action pinned to a full-length commit SHA, and a SHA would be a
       # version to rewrite in each repository.
       - run: git clone -q --depth 1 --branch main https://github.com/lovaizu/repofiles "$RUNNER_TEMP/repofiles"
-      # The tools of the checks, as the mise.toml of that commit pins them.
       - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
         with:
           version: 2026.11.3
